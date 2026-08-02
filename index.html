@@ -1,32 +1,32 @@
 <!doctype html>
 <html lang="en-AU" data-theme="tokyo-night" data-mode="dark">
 <head>
-<meta charset="utf-8">
 <title>Winmarchy: Windows 11 with makeup on</title>
+
+<meta charset="utf-8">
 <meta name="viewport" content="initial-scale=1, width=device-width">
-<meta name="description" content="An Omarchy-inspired desktop for Windows 11. Tiling windows, one palette, the keyboard first, and a login chooser so stock Windows is always one click away. Free, MIT licensed, and it uninstalls as cleanly as it installs.">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#1a1b26">
+<meta name="description" content="Windows 11 with makeup on. An Omarchy-inspired desktop for gaming and sim rigs, with stock Windows always one click away.">
 
 <meta property="og:site_name" content="Winmarchy">
 <meta property="og:title" content="Winmarchy">
-<meta property="og:description" content="Windows 11 with makeup on. An Omarchy-inspired desktop that arrives at the press of a button and comes off just as easily.">
+<meta property="og:description" content="Windows 11 with makeup on">
 <meta property="og:type" content="website">
 
-<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Winmarchy">
-<meta name="twitter:description" content="Windows 11 with makeup on. An Omarchy-inspired desktop that arrives at the press of a button and comes off just as easily.">
+<meta name="twitter:description" content="Windows 11 with makeup on">
+<meta name="twitter:card" content="summary">
 
-<!-- Self-contained on purpose: no fonts, no scripts, no images fetched from
-     anywhere. The favicon is the Omarchy-mode mock in miniature. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a1b26'/%3E%3Crect x='5' y='5' width='22' height='4' rx='2' fill='%237aa2f7'/%3E%3Crect x='5' y='12' width='12' height='15' rx='2' fill='%2324283b'/%3E%3Crect x='19' y='12' width='8' height='7' rx='2' fill='%2324283b'/%3E%3Crect x='19' y='21' width='8' height='6' rx='2' fill='%2324283b'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1a1b26">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1b26'/%3E%3Crect x='5' y='5' width='22' height='4' rx='2' fill='%239ece6a'/%3E%3Crect x='5' y='12' width='12' height='15' rx='2' fill='%2324283b'/%3E%3Crect x='19' y='12' width='8' height='7' rx='2' fill='%2324283b'/%3E%3Crect x='19' y='21' width='8' height='6' rx='2' fill='%2324283b'/%3E%3C/svg%3E">
 
 <style>
-/* ------------------------------------------------------------------ */
-/* Palette. Every value below is a placeholder for tokyo-night, which  */
-/* is also Winmarchy's default theme. app-level script rewrites them   */
-/* from the same eight palettes the installer ships.                   */
-/* ------------------------------------------------------------------ */
+/* -------------------------------------------------------------------- */
+/* Palette. Placeholder values are tokyo-night, which is also            */
+/* Winmarchy's default theme. The script rewrites them from the same     */
+/* eight palettes the installer ships.                                   */
+/* -------------------------------------------------------------------- */
 
 :root {
   --accent: #7aa2f7;
@@ -40,1322 +40,615 @@
   --fg-dark: #565f89;
   --fg-light: #b4bee6;
   --fg-bright: #c0caf5;
-  --red: #f7768e;
-  --yellow: #e0af68;
-  --orange: #eb927b;
   --green: #9ece6a;
-  --cyan: #449dab;
-  --blue: #7aa2f7;
-  --magenta: #ad8ee6;
 
-  --link: var(--accent);
-  --link: color-mix(in srgb, var(--accent) 72%, var(--fg));
+  --font-family: 'Cascadia Mono', 'JetBrainsMono Nerd Font', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-size: clamp(0.8rem, 1.15vw, 1rem);
+  --font-size-medium: 125%;
+  --line-height: 1.4;
 
-  --sans: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --mono: 'Cascadia Mono', 'JetBrainsMono Nerd Font', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --space-small: 0.5em;
+  --space-medium: 1em;
+  --space-large: 2em;
+  --space-x-large: 3em;
+  --space-xx-large: 4em;
+  --space-xxxx-large: 6em;
 
-  --rule: color-mix(in srgb, var(--muted) 58%, transparent);
-  --panel: color-mix(in srgb, var(--bg-light) 46%, var(--bg));
-  --shade: rgba(0, 0, 0, 0.45);
-  --measure: 62ch;
-  --gutter: clamp(20px, 5vw, 56px);
+  --transition: 0.15s cubic-bezier(0.33, 1, 0.68, 1);
 }
-
-:root[data-mode="light"] {
-  --shade: rgba(0, 0, 0, 0.14);
-  --panel: color-mix(in srgb, var(--bg-light) 70%, white);
-}
-
-/* ------------------------------------------------------------------ */
-/* Reset and base                                                      */
-/* ------------------------------------------------------------------ */
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { font-size: 16px; scroll-behavior: smooth; }
 
 body {
-  margin: 0;
+  align-items: stretch;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--sans);
-  font-size: 17px;
-  line-height: 1.65;
-  overflow-x: hidden;
-  transition: background 260ms ease, color 260ms ease;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  font-weight: 400;
+  line-height: var(--line-height);
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  transition: background var(--transition), color var(--transition);
 }
 
-h1, h2, h3 { color: var(--fg-bright); line-height: 1.15; margin: 0; font-weight: 600; }
-p { margin: 0 0 1.1em 0; max-width: var(--measure); }
-p:last-child { margin-bottom: 0; }
-ul { margin: 0 0 1.1em 0; padding-left: 1.15em; max-width: var(--measure); }
-li { margin-bottom: 0.45em; }
-li::marker { color: var(--accent); }
+h1, p, ul, figure { margin: 0; }
+ul { list-style: none; padding: 0; }
+img, svg { display: block; }
 
-a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { color: var(--fg-bright); }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration-thickness: 0.0875em;
+  text-underline-offset: 0.125em;
+  transition: color var(--transition);
 }
 
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: var(--selection); color: var(--fg-bright); }
 
-code, kbd, pre { font-family: var(--mono); }
-
-code {
-  font-size: 0.88em;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  padding: 0.08em 0.38em;
-  color: var(--fg-bright);
-  white-space: nowrap;
+@media (hover: hover) {
+  a:hover { color: var(--fg-bright); }
 }
 
-kbd {
-  display: inline-block;
-  font-size: 0.78em;
-  line-height: 1.5;
-  padding: 0.1em 0.5em;
-  border: 1px solid var(--rule);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  background: var(--panel);
-  color: var(--fg-bright);
-  white-space: nowrap;
-}
+/* -------------------------------------------------------------------- */
+/* Notification                                                          */
+/* -------------------------------------------------------------------- */
 
-.skip {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  background: var(--fg-bright);
+.notification a {
+  background: var(--accent);
   color: var(--bg-darker);
-  padding: 10px 16px;
-  z-index: 50;
-}
-.skip:focus { left: 8px; top: 8px; }
-
-/* ------------------------------------------------------------------ */
-/* Notification strip, straight off omarchy.org                        */
-/* ------------------------------------------------------------------ */
-
-.notification {
+  display: block;
+  padding: 0.6em;
   text-align: center;
-  font-size: 14px;
-  padding: 10px var(--gutter);
-  background: var(--bg-darker);
-  border-bottom: 1px solid var(--rule);
-}
-.notification a { color: var(--fg-light); text-decoration: none; }
-.notification a:hover { color: var(--fg-bright); }
-.notification .dot {
-  display: inline-block;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  margin-right: 9px;
-  vertical-align: 1px;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition);
 }
 
-/* ------------------------------------------------------------------ */
-/* Wordmark                                                            */
-/* ------------------------------------------------------------------ */
+@media (hover: hover) {
+  .notification a:hover { background: var(--fg-bright); color: var(--bg-darker); }
+}
 
-.wordmark {
-  padding: clamp(28px, 6vw, 64px) var(--gutter) 0;
-  display: flex;
-  justify-content: center;
+/* -------------------------------------------------------------------- */
+/* Wordmark. Same figlet cut omarchy.org uses, drawn as rectangles so it  */
+/* joins up on every machine instead of depending on the block glyphs of  */
+/* whatever monospace font happens to be installed.                       */
+/* -------------------------------------------------------------------- */
+
+.pre {
+  display: grid;
+  margin-top: var(--space-xx-large);
+  padding-inline: var(--space-large);
 }
-.wordmark pre {
-  margin: 0;
-  font-size: min(1.35vw, 14px);
-  line-height: 1.03;
-  color: var(--fg-bright);
-  letter-spacing: 0;
-  white-space: pre;
-  text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 40%, transparent);
+
+.pre a { justify-self: center; display: block; width: 100%; max-width: 62em; }
+
+.pre svg {
+  width: 100%;
+  height: auto;
+  color: var(--green);
+  transition: color var(--transition);
 }
+
+@media (hover: hover) {
+  .pre a:hover svg { color: var(--accent); }
+}
+
+/* -------------------------------------------------------------------- */
+/* Header                                                                */
+/* -------------------------------------------------------------------- */
 
 .header {
-  text-align: center;
-  padding: clamp(20px, 3vw, 30px) var(--gutter) 0;
-}
-.header h1 {
-  font-size: clamp(28px, 5.2vw, 46px);
-  letter-spacing: -0.02em;
-}
-.header p {
-  margin: 14px auto 0;
-  max-width: 46ch;
-  color: var(--fg);
-  font-size: clamp(15px, 2vw, 18px);
+  display: grid;
+  gap: var(--space-small);
+  margin-top: var(--space-medium);
+  padding-inline: var(--space-large);
 }
 
-/* ------------------------------------------------------------------ */
-/* Button nav                                                          */
-/* ------------------------------------------------------------------ */
+.header h1 {
+  color: var(--fg-bright);
+  font-size: var(--font-size-medium);
+  font-weight: 700;
+  text-align: center;
+}
+
+.header p { color: var(--fg-dark); text-align: center; }
+
+/* -------------------------------------------------------------------- */
+/* Nav                                                                   */
+/* -------------------------------------------------------------------- */
 
 .nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 28px;
-  padding: clamp(26px, 4vw, 40px) var(--gutter) 0;
+  display: grid;
+  gap: var(--space-medium);
+  margin-top: var(--space-large);
+  padding-inline: var(--space-large);
 }
-.nav__group { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.nav__buttons { display: flex; flex-wrap: wrap; gap: var(--space-medium); justify-content: center; }
 
 .button {
-  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-size: 15px;
-  text-decoration: none;
+  background: var(--accent);
+  border: none;
+  border-radius: 0.4em;
+  box-shadow:
+    0 1px 0 0 rgba(0, 0, 0, 0.1),
+    0 0.2em 1.2em -0.4em rgba(0, 0, 0, 0.2),
+    0 0.4em 2em -0.8em rgba(0, 0, 0, 0.3),
+    0 0.4em 0.4em -0.8em rgba(0, 0, 0, 0.4);
+  color: var(--bg-darker);
   cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease, background 160ms ease, transform 160ms ease;
-}
-.button:hover {
-  color: var(--fg-bright);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-.button svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
-
-.button--primary {
-  background: var(--fg-bright);
-  color: var(--bg-darker);
-  border-color: var(--fg-bright);
-  font-weight: 600;
-  padding: 11px 22px;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.button--primary:hover {
-  background: var(--fg-bright);
-  color: var(--bg-darker);
-  border-color: var(--fg-bright);
-  transform: translateY(-1px);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-/* ------------------------------------------------------------------ */
-/* Layout                                                              */
-/* ------------------------------------------------------------------ */
-
-main { padding: 0 var(--gutter); }
-
-.section {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: clamp(52px, 9vw, 104px) 0;
-  border-top: 1px solid var(--rule);
-}
-.section:first-of-type { border-top: 0; }
-
-.section__label {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 12px 0;
-}
-.section h2 {
-  font-size: clamp(24px, 3.6vw, 34px);
-  letter-spacing: -0.015em;
-  margin-bottom: 22px;
-}
-.section h3 {
-  font-size: 17px;
-  margin-bottom: 8px;
-}
-
-.lede { font-size: clamp(17px, 2.1vw, 20px); color: var(--fg-light); }
-
-/* ------------------------------------------------------------------ */
-/* The chooser mock. Geometry and behaviour copied from the real        */
-/* chooser UI in the Winmarchy repo (chooser/ui/style.css).             */
-/* ------------------------------------------------------------------ */
-
-.stage-wrap { max-width: 1080px; margin: clamp(34px, 6vw, 60px) auto 0; }
-
-.stage {
   display: flex;
-  height: clamp(260px, 44vw, 460px);
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  overflow: hidden;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  gap: 1ch;
+  height: 2.9em;
+  line-height: 1;
+  padding-inline: var(--space-medium);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background var(--transition), color var(--transition);
+}
+
+.button svg { height: 1.4em; width: 1.4em; overflow: visible; fill: currentColor; }
+.button span { margin-top: -0.125em; margin-bottom: -0.1875em; }
+
+.button--ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted);
+  color: var(--fg);
+}
+
+/* Rose Pine is the one light palette, where accent on dark text has no
+   contrast to speak of. Fall back to the foreground pair, which every
+   palette guarantees. */
+:root[data-mode="light"] .button { background: var(--fg-bright); color: var(--bg); }
+:root[data-mode="light"] .button--ghost { background: transparent; color: var(--fg); }
+
+@media (hover: hover) {
+  .button:hover { background: var(--fg-bright); color: var(--bg-darker); }
+  .button--ghost:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); color: var(--fg-bright); }
+  :root[data-mode="light"] .button:hover { background: var(--accent); color: var(--bg); }
+}
+
+.note { color: var(--fg-dark); text-align: center; }
+.note code { color: var(--fg-light); font: inherit; white-space: nowrap; }
+
+/* -------------------------------------------------------------------- */
+/* Main: the chooser, and the eight palettes                             */
+/* -------------------------------------------------------------------- */
+
+.main {
+  display: grid;
+  gap: var(--space-large);
+  margin-block: var(--space-xx-large);
+  padding-inline: var(--space-large);
+}
+
+/* Geometry and hover behaviour copied from chooser/ui/style.css in the
+   Winmarchy repository, so this is the real thing at a smaller size. */
+.stage {
   background: #000;
-  box-shadow: 0 30px 70px var(--shade);
+  border-radius: 0.75em;
+  display: flex;
+  height: clamp(240px, 34vw, 420px);
+  justify-self: center;
+  max-width: 62em;
+  overflow: hidden;
+  width: 100%;
 }
 
 .half {
-  position: relative;
-  flex: 1 1 50%;
-  overflow: hidden;
   border: 0;
-  padding: 0;
-  font: inherit;
   color: inherit;
   cursor: pointer;
+  flex: 1 1 50%;
+  font: inherit;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
   transition: flex-basis 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
 .half .veil {
-  position: absolute;
-  inset: 0;
   background: rgba(0, 0, 0, 0.38);
+  inset: 0;
+  position: absolute;
   transition: background 300ms ease;
 }
+
 .half:hover .veil, .half:focus-visible .veil, .half.selected .veil { background: rgba(0, 0, 0, 0.08); }
 .half:hover, .half:focus-visible, .half.selected { flex-basis: 56%; }
+
 .half.selected::after {
-  content: '';
-  position: absolute;
-  inset: 10px;
   border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 12px;
+  border-radius: 0.6em;
+  content: '';
+  inset: 10px;
   pointer-events: none;
+  position: absolute;
 }
 
 .half-label {
+  bottom: 9%;
+  color: #fff;
+  left: 0;
+  padding-inline: 0.5em;
+  pointer-events: none;
   position: absolute;
-  left: 0; right: 0;
-  bottom: 10%;
+  right: 0;
   text-align: center;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
-  pointer-events: none;
-  color: #fff;
-  padding: 0 10px;
 }
-.half-label strong { display: block; font-size: clamp(18px, 3.2vw, 34px); font-weight: 600; }
-.half-label span { display: block; font-size: clamp(11px, 1.4vw, 15px); opacity: 0.85; margin-top: 4px; }
 
-.divider { width: 2px; background: rgba(255, 255, 255, 0.16); z-index: 3; }
+.half-label strong { display: block; font-size: 200%; font-weight: 700; line-height: 1.1; }
+.half-label span { display: block; margin-top: 0.4em; opacity: 0.85; }
+
+.divider { background: rgba(255, 255, 255, 0.16); width: 2px; z-index: 3; }
 
 #win11-face {
-  position: absolute;
-  inset: 0;
+  align-items: center;
   background: linear-gradient(135deg, #0f3460 0%, #16537e 45%, #1a6b8f 100%);
   display: flex;
-  align-items: center;
+  inset: 0;
   justify-content: center;
+  position: absolute;
 }
+
 .winlogo {
   display: grid;
-  grid-template-columns: repeat(2, clamp(30px, 6vw, 74px));
-  grid-template-rows: repeat(2, clamp(30px, 6vw, 74px));
-  gap: 7px;
   filter: drop-shadow(0 6px 30px rgba(0, 0, 0, 0.45));
+  gap: 7px;
+  grid-template-columns: repeat(2, clamp(30px, 5.5vw, 72px));
+  grid-template-rows: repeat(2, clamp(30px, 5.5vw, 72px));
 }
+
 .winlogo span { background: #4cc2ff; border-radius: 2px; }
 
-/* Omarchy half: drawn entirely from the palette, like the real one. */
 #omarchy-face {
-  position: absolute;
-  inset: 0;
   background:
     radial-gradient(1100px 800px at 82% 92%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
     linear-gradient(180deg, var(--bg-darker) 0%, var(--bg) 55%, var(--bg-light) 100%);
   display: flex;
   flex-direction: column;
-  font-family: var(--mono);
+  inset: 0;
+  position: absolute;
 }
 
 .mock-bar {
-  height: 30px;
-  margin: 12px 16px 0;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--bg-dark) 88%, black);
-  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 11px;
+  background: var(--bg-darker);
+  border-radius: 0.4em;
   color: var(--fg);
-  font-size: 11px;
+  display: flex;
+  font-size: 80%;
+  gap: 1.2em;
+  height: 2.4em;
+  margin: 0.8em 1em 0;
+  padding-inline: 0.9em;
   white-space: nowrap;
 }
-.mock-bar .menu-btn {
-  color: var(--accent);
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-.mock-bar .ws { display: flex; gap: 5px; }
-.mock-bar .ws i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-.mock-bar .ws i.on { background: var(--accent); }
-.mock-clock { margin-left: auto; color: var(--fg-bright); }
-.mock-stats { color: var(--muted); }
 
-.mock-tiles { flex: 1; display: flex; gap: 11px; margin: 11px 16px 16px; min-height: 0; }
+.mock-bar .menu-btn { color: var(--accent); font-weight: 700; }
+.mock-bar .ws { display: flex; gap: 5px; }
+.mock-bar .ws i { background: var(--muted); border-radius: 50%; height: 7px; width: 7px; }
+.mock-bar .ws i.on { background: var(--accent); }
+.mock-clock { color: var(--fg-bright); margin-left: auto; }
+.mock-stats { color: var(--fg-dark); }
+
+.mock-tiles { display: flex; flex: 1; gap: 0.7em; margin: 0.7em 1em 1em; min-height: 0; }
+
 .tile {
-  background: color-mix(in srgb, var(--bg) 82%, black);
+  background: var(--bg-dark);
   border: 2px solid var(--muted);
-  border-radius: 9px;
-  padding: 14px;
+  border-radius: 0.55em;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.65em;
   min-height: 0;
+  padding: 0.9em;
 }
+
 .tile.focused {
-  flex: 1.4;
   border-color: var(--accent);
   box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
+  flex: 1.4;
 }
-.tile-col { flex: 1; display: flex; flex-direction: column; gap: 11px; min-height: 0; }
+
+.tile-col { display: flex; flex: 1; flex-direction: column; gap: 0.7em; min-height: 0; }
 .tile-col .tile { flex: 1; }
-.line { display: block; height: 8px; border-radius: 4px; background: var(--selection); flex: none; }
+
+.line { background: var(--selection); border-radius: 4px; display: block; flex: none; height: 8px; }
 .line.w40 { width: 40%; }
 .line.w60 { width: 60%; }
 .line.w80 { width: 80%; }
-.line.prompt { width: 26%; background: var(--accent); opacity: 0.85; }
+.line.prompt { background: var(--accent); opacity: 0.85; width: 26%; }
 
-.stage-caption {
-  margin: 14px auto 0;
-  text-align: center;
-  font-size: 14px;
-  color: var(--fg-dark);
-  max-width: 60ch;
-}
+/* Themes */
 
-/* ------------------------------------------------------------------ */
-/* Prose columns and cards                                             */
-/* ------------------------------------------------------------------ */
+.themes { display: grid; gap: var(--space-small); justify-items: center; }
+.themes ul { display: flex; flex-wrap: wrap; gap: var(--space-small); justify-content: center; }
 
-.cols {
-  display: grid;
-  gap: clamp(22px, 4vw, 44px);
-  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-}
-
-.card {
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  padding: 22px;
-  background: var(--panel);
-}
-.card h3 { color: var(--fg-bright); }
-.card p { font-size: 15px; color: var(--fg); margin-bottom: 0; }
-.card .tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  display: block;
-  margin-bottom: 9px;
-}
-
-.note {
-  border-left: 3px solid var(--accent);
-  padding: 4px 0 4px 18px;
-  margin: 26px 0 0;
-  color: var(--fg-light);
-}
-
-/* ------------------------------------------------------------------ */
-/* The pitch                                                           */
-/* ------------------------------------------------------------------ */
-
-.pitch p { font-size: clamp(17px, 2.1vw, 21px); line-height: 1.6; }
-.pitch p.punch {
-  color: var(--fg-bright);
-  font-weight: 600;
-}
-.pitch .sig {
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--fg-dark);
-  margin-top: 26px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Install                                                             */
-/* ------------------------------------------------------------------ */
-
-.steps { list-style: none; padding: 0; margin: 0 0 30px; max-width: var(--measure); counter-reset: step; }
-.steps li {
-  counter-increment: step;
-  position: relative;
-  padding-left: 44px;
-  margin-bottom: 16px;
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 1px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.steps li::marker { content: none; }
-
-.cli {
-  position: relative;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--bg-darker);
-  margin: 0 0 18px;
-  overflow: hidden;
-}
-.cli__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px 8px 14px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-dark);
-}
-.cli pre {
-  margin: 0;
-  padding: 14px;
-  overflow-x: auto;
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--fg-light);
-  tab-size: 2;
-}
-.cli pre .p { color: var(--accent); user-select: none; }
-.copy {
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 11px;
-  border-radius: 6px;
-  cursor: pointer;
-  flex: none;
-}
-.copy:hover { color: var(--fg-bright); border-color: var(--accent); }
-.copy[data-done="1"] { color: var(--green); border-color: var(--green); }
-
-.facts { list-style: none; padding: 0; margin: 30px 0 0; max-width: var(--measure); }
-.facts li { position: relative; padding-left: 26px; margin-bottom: 11px; font-size: 15.5px; }
-.facts li::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 0.62em;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-/* ------------------------------------------------------------------ */
-/* Themes                                                              */
-/* ------------------------------------------------------------------ */
-
-.themes {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-  margin-top: 8px;
-}
 .theme-btn {
-  border: 1px solid var(--rule);
-  border-radius: 11px;
-  background: var(--panel);
-  padding: 13px 14px 12px;
-  font: inherit;
-  color: var(--fg);
-  text-align: left;
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 0.4em;
   cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease;
+  display: flex;
+  font: inherit;
+  gap: 3px;
+  padding: 5px;
+  transition: border-color var(--transition), transform var(--transition);
 }
+
+.theme-btn i { border-radius: 2px; display: block; height: 1.3em; width: 0.8em; }
 .theme-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
-.theme-btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.theme-btn .nm {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 14.5px;
-  color: var(--fg-bright);
-  margin-bottom: 10px;
-}
-.theme-btn .nm em {
-  font-family: var(--mono);
-  font-style: normal;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-dark);
-}
-.swatches { display: flex; gap: 4px; }
-.swatches i {
-  flex: 1;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-}
+.theme-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
-/* ------------------------------------------------------------------ */
-/* Keys                                                                */
-/* ------------------------------------------------------------------ */
+.themes p { color: var(--fg-dark); }
 
-.keys {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 6px;
-  font-size: 15.5px;
-}
-.keys td {
-  padding: 11px 14px 11px 0;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: baseline;
-}
-.keys tr:last-child td { border-bottom: 0; }
-.keys td:first-child { white-space: nowrap; width: 1%; padding-right: 26px; }
-.keys td:last-child { color: var(--fg); padding-right: 0; }
-.keys tr.panic td { color: var(--fg-bright); }
-.keys tr.panic kbd { border-color: var(--red); color: var(--red); }
-
-/* ------------------------------------------------------------------ */
-/* In the box                                                          */
-/* ------------------------------------------------------------------ */
-
-.kit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-  max-width: var(--measure);
-  padding: 0;
-  list-style: none;
-}
-.kit li {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 4px 12px;
-  color: var(--fg);
-  margin: 0;
-}
-.kit li b { color: var(--fg-bright); font-weight: 600; }
-
-/* ------------------------------------------------------------------ */
-/* Footer                                                              */
-/* ------------------------------------------------------------------ */
+/* -------------------------------------------------------------------- */
+/* Footer                                                                */
+/* -------------------------------------------------------------------- */
 
 .footer {
-  border-top: 1px solid var(--rule);
-  padding: clamp(40px, 6vw, 62px) var(--gutter) clamp(46px, 7vw, 74px);
-  text-align: center;
-  background: var(--bg-darker);
+  display: grid;
+  gap: 1.25em;
+  margin-bottom: var(--space-xx-large);
+  padding-inline: var(--space-large);
 }
-.footer p { margin: 0 auto 12px; max-width: 66ch; font-size: 14.5px; color: var(--fg-dark); }
-.footer p:last-child { margin-bottom: 0; }
-.footer a { color: var(--fg-light); }
-.footer a:hover { color: var(--fg-bright); }
-.footer__links {
+
+.footer__subhead { color: var(--fg-dark); text-align: center; }
+
+.footer__buttons {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
+  gap: 2em;
   justify-content: center;
-  gap: 8px 22px;
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-  font-size: 14.5px;
 }
 
-/* The other things Mat has built. omarchy.org closes with the 37signals
-   family, so this one closes with its own. */
-.footer__subhead {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-dark);
-  margin: clamp(30px, 5vw, 46px) 0 18px;
-}
-.footer__projects {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-  max-width: 820px;
-  margin: 0 auto clamp(30px, 5vw, 46px);
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-.footer__projects a {
-  display: block;
-  height: 100%;
-  border: 1px solid var(--rule);
-  border-radius: 11px;
-  padding: 15px 17px;
-  text-decoration: none;
-  color: var(--fg);
-  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
-}
-.footer__projects a:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  transform: translateY(-2px);
-}
-.footer__projects strong {
-  display: block;
+.footer__buttons a { display: block; opacity: 0.75; transition: opacity var(--transition); }
+.footer__buttons img { display: block; height: 2em; width: auto; }
+
+.footer__wordmark {
   color: var(--fg-bright);
-  font-size: 15.5px;
-  font-weight: 600;
-  margin-bottom: 3px;
+  font-weight: 700;
+  font-size: 125%;
+  letter-spacing: -0.03em;
+  text-decoration: none;
 }
-.footer__projects span {
-  display: block;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--fg-dark);
+.footer__wordmark span { color: #22d3ee; }
+
+/* Both logos are drawn light, for the dark sites they belong to. On the one
+   light palette they would vanish, so flip them and put the hue back. */
+:root[data-mode="light"] .footer__buttons img { filter: invert(1) hue-rotate(180deg); }
+:root[data-mode="light"] .footer__wordmark span { color: #0e7490; }
+
+@media (hover: hover) {
+  .footer__buttons a:hover { opacity: 1; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Small screens and motion                                            */
-/* ------------------------------------------------------------------ */
+.footer__licence { color: var(--fg-dark); margin-top: 1.5em; text-align: center; }
 
-@media (max-width: 640px) {
-  body { font-size: 16px; }
-  .stage { height: 300px; }
-  .half:hover, .half:focus-visible, .half.selected { flex-basis: 50%; }
+@media (min-width: 64em) {
+  .pre, .header, .nav, .main, .footer { padding-inline: var(--space-xxxx-large); }
+  .pre { margin-top: var(--space-xxxx-large); }
+  .main { margin-block: var(--space-xxxx-large); }
+  .footer { margin-bottom: var(--space-xxxx-large); }
+}
+
+@media (max-width: 40em) {
   .mock-stats { display: none; }
-  .keys td:first-child { padding-right: 14px; }
+  /* At half of a phone screen the bar cannot hold the workspaces and the
+     clock at once, and the clock is the part worth keeping. */
+  .mock-bar { font-size: 70%; gap: 0.8em; overflow: hidden; }
+  .mock-bar .ws { display: none; }
+  .half:hover, .half:focus-visible, .half.selected { flex-basis: 50%; }
+  .half-label strong { font-size: 150%; }
+  .half-label span { font-size: 85%; }
+  .footer__buttons { gap: 1.5em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-  }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  html { scroll-behavior: auto; }
 }
 </style>
 </head>
 
 <body>
-<a class="skip" href="#main">Skip to content</a>
 
 <div class="notification">
-  <a href="https://github.com/Mathew-Harvey/WinOmarchy">
-    <span class="dot"></span>Free, MIT licensed, and it comes off as cleanly as it goes on
-  </a>
+  <a href="https://github.com/Mathew-Harvey/WinOmarchy">Free, MIT licensed, and it uninstalls as clean as it goes on</a>
 </div>
 
-<div class="wordmark">
-  <pre aria-label="Winmarchy" role="img"> ▄█     █▄   ▄█  ███▄▄▄▄     ▄▄▄▄███▄▄▄▄      ▄████████    ▄████████  ▄████████    ▄█    █▄    ▄██   ▄
-███     ███ ███  ███▀▀▀██▄ ▄██▀▀▀███▀▀▀██▄   ███    ███   ███    ███ ███    ███   ███    ███   ███   ██▄
-███     ███ ███▌ ███   ███ ███   ███   ███   ███    ███   ███    ███ ███    █▀    ███    ███   ███▄▄▄███
-███     ███ ███▌ ███   ███ ███   ███   ███   ███    ███  ▄███▄▄▄▄██▀ ███         ▄███▄▄▄▄███▄▄ ▀▀▀▀▀▀███
-███     ███ ███▌ ███   ███ ███   ███   ███ ▀███████████ ▀▀███▀▀▀▀▀   ███        ▀▀███▀▀▀▀███▀  ▄██   ███
-███     ███ ███  ███   ███ ███   ███   ███   ███    ███ ▀███████████ ███    █▄    ███    ███   ███   ███
-███ ▄█▄ ███ ███  ███   ███ ███   ███   ███   ███    ███   ███    ███ ███    ███   ███    ███   ███   ███
- ▀███▀███▀  █▀    ▀█   █▀   ▀█   ███   █▀    ███    █▀    ███    ███ ████████▀    ███    █▀     ▀█████▀
-                                                          ███    ███</pre>
+<div class="pre">
+  <a href="/" aria-label="Winmarchy"><svg class="wordmark-svg" viewBox="0 0 624 90" role="img" aria-label="Winmarchy" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><g transform="scale(3,5)" fill="currentColor"><path d="M4 0h2v16h-2zM16 0h2v16h-2zM28 0h2v14h-2zM34 0h6v14h-6zM66 0h6v16h-6zM94 0h16v2h-16zM120 0h16v2h-16zM142 0h16v2h-16zM168 0h2v16h-2zM178 0h2v16h-2zM192 0h4v7h-4zM2 1h2v14h-2zM18 1h2v14h-2zM26 1h2v14h-2zM40 1h8v2h-8zM58 1h8v2h-8zM72 1h8v2h-8zM92 1h2v15h-2zM118 1h2v17h-2zM140 1h2v15h-2zM166 1h2v15h-2zM180 1h2v14h-2zM190 1h2v6h-2zM202 1h2v15h-2zM0 2h2v12h-2zM20 2h2v12h-2zM24 2h2v14h-2zM48 2h2v13h-2zM56 2h2v13h-2zM80 2h2v13h-2zM90 2h2v14h-2zM94 2h2v14h-2zM104 2h6v12h-6zM116 2h2v16h-2zM120 2h2v16h-2zM130 2h6v5h-6zM138 2h2v14h-2zM142 2h2v14h-2zM152 2h6v2h-6zM164 2h2v14h-2zM182 2h2v12h-2zM204 2h2v13h-2zM46 3h2v13h-2zM50 3h2v11h-2zM54 3h2v11h-2zM58 3h2v13h-2zM78 3h2v13h-2zM82 3h2v11h-2zM206 3h2v11h-2zM30 4h1v6h-1zM152 4h4v1h-4zM152 5h2v1h-2zM196 5h6v2h-6zM114 7h2v2h-2zM122 7h12v1h-12zM162 7h2v2h-2zM170 7h8v2h-8zM184 7h4v1h-4zM86 8h4v1h-4zM96 8h8v2h-8zM112 8h2v1h-2zM122 8h10v1h-10zM160 8h2v1h-2zM184 8h2v1h-2zM192 8h4v7h-4zM88 9h2v1h-2zM190 9h2v5h-2zM112 10h4v1h-4zM122 10h14v2h-14zM152 10h2v6h-2zM114 11h2v1h-2zM154 11h2v4h-2zM10 12h2v3h-2zM130 12h6v6h-6zM156 12h2v2h-2zM8 13h2v3h-2zM12 13h2v3h-2zM6 14h2v2h-2zM14 14h2v2h-2zM36 14h4v1h-4zM104 14h4v1h-4zM144 14h8v2h-8zM196 14h6v2h-6zM38 15h2v1h-2zM104 15h2v1h-2zM194 15h2v1h-2z"/></g></svg></a>
 </div>
 
 <header class="header">
   <h1>Windows 11 with makeup on</h1>
-  <p>An Omarchy-inspired desktop that arrives at the press of a button, and comes off just as easily.</p>
+  <p>I run Omarchy on my dev workstations. I wanted the vibe on the gaming and sim rigs.</p>
 </header>
 
 <nav class="nav" aria-label="Primary">
-  <div class="nav__group">
-    <a class="button button--primary" href="https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip" data-dl>
+  <div class="nav__buttons">
+    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip" aria-label="Download Winmarchy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.3 1.3 0 0 1 1.3 1.3v10.2l3.1-3.1a1.3 1.3 0 1 1 1.84 1.84l-5.32 5.32a1.3 1.3 0 0 1-1.84 0L5.76 12.24A1.3 1.3 0 1 1 7.6 10.4l3.1 3.1V3.3A1.3 1.3 0 0 1 12 2zM3.6 15.4a1.3 1.3 0 0 1 1.3 1.3v2.1c0 .3.24.5.53.5h13.14c.3 0 .53-.22.53-.5v-2.1a1.3 1.3 0 1 1 2.6 0v2.1a3.1 3.1 0 0 1-3.13 3.1H5.43a3.1 3.1 0 0 1-3.13-3.1v-2.1a1.3 1.3 0 0 1 1.3-1.3z"/></svg>
       <span>Download</span>
     </a>
-    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy">
+
+    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy" aria-label="The code">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 0c8.84 0 16 7.16 16 16-.0009 3.3524-1.053 6.6201-3.0083 9.3432-1.9553 2.7232-4.7154 4.7645-7.8917 5.8368-.8.16-1.1-.34-1.1-.76 0-.54.02-2.26.02-4.4 0-1.5-.5-2.46-1.08-2.96 3.56-.4 7.3-1.76 7.3-7.9 0-1.76-.62-3.18-1.64-4.3.16-.4.72-2.04-.16-4.24 0 0-1.34-.44-4.4 1.64-1.28-.36-2.64-.54-4-.54s-2.72.18-4 .54c-3.06-2.06-4.4-1.64-4.4-1.64-.88 2.2-.32 3.84-.16 4.24-1.02 1.12-1.64 2.56-1.64 4.3 0 6.12 3.72 7.5 7.28 7.9-.46.4-.88 1.1-1.02 2.14-.92.42-3.22 1.1-4.66-1.32-.3-.48-1.2-1.66-2.46-1.64-1.34.02-.54.76.02 1.06.68.38 1.46 1.8 1.64 2.26.32.9 1.36 2.62 5.38 1.88 0 1.34.02 2.6.02 2.98 0 .42-.3.9-1.1.76-3.18672-1.0607-5.95853-3.098-7.92222-5.8227-1.96369-2.7248-3.01954-5.9987-3.01778-9.3573 0-8.84 7.16-16 16-16z"/></svg>
       <span>GitHub</span>
     </a>
-    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy#readme">
+
+    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy#readme" aria-label="The manual">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.2c0-.7.55-1.2 1.2-1.2h5.1c1.9 0 3.5 1 4.4 2.5.9-1.5 2.5-2.5 4.4-2.5h4.7c.65 0 1.2.5 1.2 1.2v15.1c0 .66-.55 1.2-1.2 1.2h-5.2c-1.3 0-2.4.5-3.2 1.4-.4.44-1.1.44-1.5 0-.8-.9-1.9-1.4-3.2-1.4H4.2c-.65 0-1.2-.54-1.2-1.2zm2.2 1v12.9h4.3c1 0 2 .25 2.85.7V9.3c0-1.7-1.4-3.1-3.1-3.1zm9.35 13.6c.85-.45 1.85-.7 2.85-.7h4.4V5.2h-4.15c-1.7 0-3.1 1.4-3.1 3.1z"/></svg>
       <span>Manual</span>
     </a>
   </div>
 
-  <div class="nav__group">
-    <a class="button" href="#themes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c5.4 0 9.8 3.9 9.8 8.8 0 2.9-2.3 5.2-5.2 5.2h-1.8c-.85 0-1.5.66-1.5 1.5 0 .4.16.75.4 1.03.25.3.4.66.4 1.07 0 .84-.68 1.5-1.5 1.5h-.6c-5.4 0-9.8-4.4-9.8-9.8S6.6 2.2 12 2.2zm-4.6 11a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1zm2.1-4.7a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1zm5 0a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1zm3.6 3.6a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1z"/></svg>
-      <span>Themes</span>
-    </a>
-    <a class="button" href="#keys">
+  <div class="nav__buttons">
+    <a class="button button--ghost" href="https://github.com/Mathew-Harvey/WinOmarchy#daily-use" aria-label="The keybindings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 5h17.2c1.3 0 2.4 1.06 2.4 2.4v9.2c0 1.34-1.1 2.4-2.4 2.4H3.4A2.4 2.4 0 0 1 1 16.6V7.4C1 6.06 2.1 5 3.4 5zm0 2.2a.2.2 0 0 0-.2.2v9.2c0 .11.09.2.2.2h17.2a.2.2 0 0 0 .2-.2V7.4a.2.2 0 0 0-.2-.2zM5.3 9h1.9v1.9H5.3zm3.4 0h1.9v1.9H8.7zm3.4 0H14v1.9h-1.9zm3.4 0h1.9v1.9h-1.9zm-6.8 3.2h1.9v1.9H8.7zm-3.4 0h1.9v1.9H5.3zm6.8 0H14v1.9h-1.9zm3.4 0h1.9v1.9h-1.9zM7 14.9h10v1.5H7z"/></svg>
       <span>Keys</span>
     </a>
-    <a class="button" href="#recovery">
+
+    <a class="button button--ghost" href="https://github.com/Mathew-Harvey/WinOmarchy/blob/main/docs/recovery.md" aria-label="Recovery">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6a10.4 10.4 0 1 0 0 20.8 10.4 10.4 0 0 0 0-20.8zm0 2.4a8 8 0 0 1 4.15 1.16l-3.03 3.03a3.9 3.9 0 0 0-2.24 0L7.85 5.16A8 8 0 0 1 12 4zM5.16 7.85l3.03 3.03a3.9 3.9 0 0 0 0 2.24l-3.03 3.03a8 8 0 0 1 0-8.3zM12 9.7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zm6.84-1.85a8 8 0 0 1 0 8.3l-3.03-3.03a3.9 3.9 0 0 0 0-2.24zM12 20a8 8 0 0 1-4.15-1.16l3.03-3.03a3.9 3.9 0 0 0 2.24 0l3.03 3.03A8 8 0 0 1 12 20z"/></svg>
-      <span>Getting out</span>
+      <span>Recovery</span>
+    </a>
+
+    <a class="button button--ghost" href="https://github.com/Mathew-Harvey/WinOmarchy#honest-limitations" aria-label="Honest limitations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zm0 2.4a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zm0 2.6a1.4 1.4 0 0 1 1.4 1.4v5a1.4 1.4 0 1 1-2.8 0v-5A1.4 1.4 0 0 1 12 6.8zm0 8.4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
+      <span>Limits</span>
     </a>
   </div>
+
+  <p class="note">Download, extract, double-click <code>install-ui.cmd</code></p>
 </nav>
 
-<main id="main">
+<main class="main">
 
-  <!-- ---------------------------------------------------------------- -->
-  <!-- The chooser                                                      -->
-  <!-- ---------------------------------------------------------------- -->
+  <div class="stage" id="stage">
+    <button class="half" type="button" aria-label="Windows 11: everything exactly as you left it">
+      <span id="win11-face">
+        <span class="winlogo"><span></span><span></span><span></span><span></span></span>
+      </span>
+      <span class="veil"></span>
+      <span class="half-label">
+        <strong>Windows 11</strong>
+        <span>Everything exactly as you left it</span>
+      </span>
+    </button>
 
-  <section class="section" aria-labelledby="chooser-h">
-    <div class="stage-wrap">
-      <h2 id="chooser-h" class="visually-hidden" hidden>The chooser</h2>
-      <div class="stage" id="stage">
-        <button class="half" type="button" id="half-win11" aria-label="Windows 11: everything exactly as you left it">
-          <span id="win11-face">
-            <span class="winlogo"><span></span><span></span><span></span><span></span></span>
+    <span class="divider"></span>
+
+    <button class="half selected" type="button" aria-label="Omarchy mode: tiling windows, one palette, the keyboard first">
+      <span id="omarchy-face">
+        <span class="mock-bar">
+          <span class="menu-btn">WM</span>
+          <span class="ws"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="mock-clock" id="mock-clock">Fri 01 Aug 21:34</span>
+          <span class="mock-stats">cpu 4%&nbsp;&nbsp;mem 31%</span>
+        </span>
+        <span class="mock-tiles">
+          <span class="tile focused">
+            <span class="line w60"></span><span class="line w80"></span>
+            <span class="line w40"></span><span class="line prompt"></span>
           </span>
-          <span class="veil"></span>
-          <span class="half-label">
-            <strong>Windows 11</strong>
-            <span>Everything exactly as you left it</span>
+          <span class="tile-col">
+            <span class="tile"><span class="line w80"></span><span class="line w60"></span></span>
+            <span class="tile"><span class="line w40"></span><span class="line w60"></span></span>
           </span>
-        </button>
+        </span>
+      </span>
+      <span class="veil"></span>
+      <span class="half-label">
+        <strong>Omarchy</strong>
+        <span>Tiling windows, one palette, the keyboard first</span>
+      </span>
+    </button>
+  </div>
 
-        <span class="divider"></span>
-
-        <button class="half selected" type="button" id="half-omarchy" aria-label="Omarchy mode: tiling windows, one palette, the keyboard first">
-          <span id="omarchy-face">
-            <span class="mock-bar">
-              <span class="menu-btn">WM</span>
-              <span class="ws"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="mock-clock" id="mock-clock">Fri 01 Aug 21:34</span>
-              <span class="mock-stats">cpu 4%&nbsp;&nbsp;mem 31%</span>
-            </span>
-            <span class="mock-tiles">
-              <span class="tile focused">
-                <span class="line w60"></span><span class="line w80"></span>
-                <span class="line w40"></span><span class="line prompt"></span>
-              </span>
-              <span class="tile-col">
-                <span class="tile"><span class="line w80"></span><span class="line w60"></span></span>
-                <span class="tile"><span class="line w40"></span><span class="line w60"></span></span>
-              </span>
-            </span>
-          </span>
-          <span class="veil"></span>
-          <span class="half-label">
-            <strong>Omarchy</strong>
-            <span>Tiling windows, one palette, the keyboard first</span>
-          </span>
-        </button>
-      </div>
-      <p class="stage-caption">
-        This is the chooser. It shows up at login, waits twenty seconds, then carries on
-        into whichever mode you used last. Move the mouse and the clock stops. Hover a side
-        here to see it move.
-      </p>
-    </div>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Why                                                              -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section pitch" id="why" aria-labelledby="why-h">
-    <p class="section__label">Why this exists</p>
-    <h2 id="why-h">I love Omarchy. I also love games.</h2>
-
-    <p>
-      Omarchy is the nicest desktop I have used. It is also Arch and Hyprland, which is
-      exactly where games and I fall out. So I stay on Windows 11.
-    </p>
-    <p>
-      And every fresh install I lose the same evening. Taskbar, wallpaper, terminal
-      colours, a launcher, a font, fourteen settings pages, all done by hand and none of it
-      written down. I reinstall Windows a lot. I have lost that evening more times than I
-      would care to count.
-    </p>
-    <p class="punch">Winmarchy is that evening, turned into one button.</p>
-    <p>
-      It is not Omarchy. It is not close, and it is not Linux. It is Windows with makeup
-      on, put there by off-the-shelf Windows parts that were already good. I like it.
-      Maybe you will too.
-    </p>
-    <p class="sig">Mat</p>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Two modes                                                        -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="modes" aria-labelledby="modes-h">
-    <p class="section__label">Two modes</p>
-    <h2 id="modes-h">One machine, two personalities</h2>
-    <p class="lede">
-      The swap is symmetric, and that is the whole point. Nothing here is a one way door.
-    </p>
-
-    <div class="cols" style="margin-top:34px">
-      <div class="card">
-        <span class="tag">Windows 11 mode</span>
-        <h3>The absence of Winmarchy</h3>
-        <p>
-          Taskbar back. Desktop icons back. Your wallpaper and your light or dark setting
-          back. Your Alacritty config and your Windows Terminal scheme back to exactly what
-          they were. Installing Winmarchy changes none of it: until you first enter Omarchy
-          mode, the machine looks and behaves precisely as it did before.
-        </p>
-      </div>
-      <div class="card">
-        <span class="tag">Omarchy mode</span>
-        <h3>Tiling, a bar, one palette</h3>
-        <p>
-          GlazeWM tiling driven from the Super key. A slim yasb bar instead of the taskbar,
-          with the menu button top left. Flow Launcher on Super and Space. A themed
-          Alacritty and Cursor. One palette driving every surface, down to the Windows light
-          or dark app mode.
-        </p>
-      </div>
-      <div class="card">
-        <span class="tag">The swap</span>
-        <h3>Three seconds, from anywhere</h3>
-        <p>
-          The Winmarchy icon by the clock, the Start menu folder, the in-mode menu on
-          <kbd>Super</kbd> <kbd>Esc</kbd>, or <code>winmarchy mode omarchy</code> from any
-          shell. No sign out, no reboot.
-        </p>
-      </div>
-    </div>
-
-    <p class="note">
-      Explorer stays the Windows shell the entire time. The chooser is an overlay, not a
-      shell replacement, because a broken shell is a machine you cannot get back into.
-    </p>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Install                                                          -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="install" aria-labelledby="install-h">
-    <p class="section__label">Install</p>
-    <h2 id="install-h">Download it, double-click one file</h2>
-    <p class="lede">
-      Setup is a seven step wizard: welcome, system check, theme, components, review,
-      install, finish. Nothing on the machine changes until you press the button on the
-      review step.
-    </p>
-
-    <p style="margin-top:30px">
-      <a class="button button--primary" href="https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip" data-dl>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.3 1.3 0 0 1 1.3 1.3v10.2l3.1-3.1a1.3 1.3 0 1 1 1.84 1.84l-5.32 5.32a1.3 1.3 0 0 1-1.84 0L5.76 12.24A1.3 1.3 0 1 1 7.6 10.4l3.1 3.1V3.3A1.3 1.3 0 0 1 12 2zM3.6 15.4a1.3 1.3 0 0 1 1.3 1.3v2.1c0 .3.24.5.53.5h13.14c.3 0 .53-.22.53-.5v-2.1a1.3 1.3 0 1 1 2.6 0v2.1a3.1 3.1 0 0 1-3.13 3.1H5.43a3.1 3.1 0 0 1-3.13-3.1v-2.1a1.3 1.3 0 0 1 1.3-1.3z"/></svg>
-        <span>Download Winmarchy</span>
-      </a>
-    </p>
-
-    <ol class="steps" style="margin-top:30px">
-      <li>Download the zip on the Windows 11 machine you want it on.</li>
-      <li>Right click it, <strong>Extract All</strong>, anywhere you like.</li>
-      <li>Open the folder and double-click <code>install-ui.cmd</code>.</li>
-    </ol>
-
-    <p>Or paste this into PowerShell and it does all three:</p>
-
-    <div class="cli">
-      <div class="cli__head">
-        <span>PowerShell</span>
-        <button class="copy" type="button" data-copy="oneliner">Copy</button>
-      </div>
-      <pre id="oneliner"><span class="p">PS&gt; </span>irm https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip -OutFile "$env:TEMP\winmarchy.zip"; Expand-Archive "$env:TEMP\winmarchy.zip" "$env:USERPROFILE\Winmarchy" -Force; &amp; "$env:USERPROFILE\Winmarchy\WinOmarchy-main\install-ui.cmd"</pre>
-    </div>
-
-    <p style="font-size:15px;color:var(--fg-dark)">
-      Same zip as the button. It lands in your user profile, then opens the same wizard.
-    </p>
-
-    <ul class="facts">
-      <li><strong>No admin rights for Winmarchy itself.</strong> Its files and settings live entirely in your own user profile and your own registry hive.</li>
-      <li><strong>Windows will still ask you a few times.</strong> Some of the apps it fetches through winget are machine-wide packages. Approve those prompts. Dismissing one is how you end up with a working desktop and a dead <kbd>Super</kbd> <kbd>Enter</kbd>.</li>
-      <li><strong>Everything it is about to touch is backed up first</strong>, into a timestamped folder, and it refuses to continue if that backup fails.</li>
-      <li><strong>No reboot. No service. No driver.</strong> Nothing is left running that you cannot see and kill.</li>
-      <li><strong>You need Windows 11</strong>, build 22000 or later, and winget, which every current Windows 11 already has. The .NET 8 SDK only if you want the login chooser built: without it everything else still works and you swap from the Start menu or the command line.</li>
-    </ul>
-
-    <p class="note">
-      Prefer no questions at all? <code>install.ps1</code> takes the same choices as
-      switches, and <code>-WhatIf</code> prints the complete list of everything it would do
-      without touching a thing. The wizard passes those same switches, so there is only one
-      install path either way.
-    </p>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Themes                                                           -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="themes" aria-labelledby="themes-h">
-    <p class="section__label">Themes</p>
-    <h2 id="themes-h">Eight palettes, one command</h2>
-    <p class="lede">
-      <code>winmarchy theme set nord</code> recolours the bar, the window borders,
-      Alacritty, Windows Terminal, Cursor, the wallpaper and the Windows light or dark app
-      mode in one pass. The bar picks up its new stylesheet without restarting.
-      <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Space</kbd> cycles them.
-    </p>
-    <p style="margin-top:18px;color:var(--fg-dark);font-size:15.5px">
-      This page is wearing them too. The values below are read from the same theme files the
-      installer ships. Click one.
-    </p>
-
-    <div class="themes" id="theme-grid" role="group" aria-label="Choose a theme"></div>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Keys                                                             -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="keys" aria-labelledby="keys-h">
-    <p class="section__label">Keys</p>
-    <h2 id="keys-h">The ten worth knowing</h2>
-    <p class="lede">
-      <kbd>Super</kbd> is the left Windows key. In Omarchy mode, tapping it on its own no
-      longer opens the Start menu: the key belongs to the tiling layer, exactly like Super
-      on Omarchy. Windows keeps <kbd>Win</kbd> <kbd>L</kbd> for lock and
-      <kbd>Alt</kbd> <kbd>Tab</kbd> stays native.
-    </p>
-
-    <table class="keys" style="margin-top:26px">
-      <tbody>
-        <tr><td><kbd>Super</kbd> <kbd>Enter</kbd></td><td>Terminal</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>Space</kbd></td><td>Launcher</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>1</kbd> to <kbd>9</kbd></td><td>Jump to a workspace</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>arrows</kbd></td><td>Move focus</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>arrows</kbd></td><td>Move the window</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>W</kbd></td><td>Close the window</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>F</kbd></td><td>Fullscreen</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>Esc</kbd></td><td>The system menu: themes, wallpaper, keys, the swap, power</td></tr>
-        <tr><td><kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Space</kbd></td><td>Next theme</td></tr>
-        <tr class="panic"><td><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd></td><td>Panic. Back to Windows 11, right now</td></tr>
-      </tbody>
-    </table>
-
-    <p class="note">
-      <kbd>Super</kbd> <kbd>K</kbd> prints the full keymap, read live from the config rather
-      than from a list someone forgot to update. The first time you enter Omarchy mode a
-      tutorial opens in your browser and teaches every key in Windows terms, starting with
-      the way out.
-    </p>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- In the box                                                       -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="box" aria-labelledby="box-h">
-    <p class="section__label">In the box</p>
-    <h2 id="box-h">Nothing invented, everything wired up</h2>
-    <p class="lede">
-      Winmarchy writes configuration and does the swapping. The parts doing the actual work
-      are established Windows projects, each installed per-user through winget, none of them
-      vendored into this repository.
-    </p>
-
-    <div class="cols" style="margin-top:34px">
-      <div class="card">
-        <span class="tag">Window manager</span>
-        <h3>GlazeWM</h3>
-        <p>Tiling, workspaces and the keybindings. GPL-3.0, installed through winget, never copied in here.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Bar</span>
-        <h3>yasb</h3>
-        <p>Workspaces, active window, clock, CPU, memory, volume, tray and power, plus the menu button top left. It hides itself when something goes fullscreen, which matters if you came here for the games.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Launcher</span>
-        <h3>Flow Launcher</h3>
-        <p>On <kbd>Super</kbd> <kbd>Space</kbd>. Press it again and it raises the instance already running.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Terminal</span>
-        <h3>Alacritty</h3>
-        <p>What <kbd>Super</kbd> <kbd>Enter</kbd> opens, with its colours written from the palette using Omarchy's own Alacritty template. Windows Terminal gets themed as well, so the terminal Windows opens from its own menus matches.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Editor</span>
-        <h3>Cursor</h3>
-        <p>Themed from the same palette, once it has been run at least once, because that is when it first writes the settings file Winmarchy edits.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Wallpaper</span>
-        <h3>Your own pictures</h3>
-        <p>Point it at a folder, subfolders and all, and both modes deal a random one from the whole tree: on every swap, on every theme change, on <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>B</kbd>, and on whatever interval you set.</p>
-      </div>
-    </div>
-
-    <p style="margin-top:32px;color:var(--fg-dark);font-size:15px">And the command line kit that comes with it:</p>
-    <ul class="kit">
-      <li><b>fzf</b> fuzzy finder</li>
-      <li><b>ripgrep</b> grep</li>
-      <li><b>fd</b> find</li>
-      <li><b>bat</b> cat</li>
-      <li><b>eza</b> ls</li>
-      <li><b>zoxide</b> cd</li>
-      <li><b>lazygit</b> git TUI</li>
-      <li><b>btop4win</b> top</li>
-      <li><b>Git</b></li>
-      <li><b>Windows Terminal</b></li>
-      <li><b>JetBrainsMono Nerd Font</b></li>
-    </ul>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- Getting out                                                      -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="recovery" aria-labelledby="recovery-h">
-    <p class="section__label">Getting out</p>
-    <h2 id="recovery-h">Recoverability beats beauty</h2>
-    <p class="lede">
-      That is the rule the whole thing is built on. This machine must never be left unable
-      to reach a normal Windows desktop, so there is always more than one way back.
-    </p>
-
-    <div class="cols" style="margin-top:34px">
-      <div class="card">
-        <span class="tag">Panic path 1</span>
-        <h3><kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd></h3>
-        <p>From anywhere in Omarchy mode. Straight back to Windows 11.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Panic path 2</span>
-        <h3>Restore Windows 11 (repair)</h3>
-        <p>A shortcut in the Start menu, for when the keyboard hook is the thing that broke.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Panic path 3</span>
-        <h3><code>winmarchy mode win11 -Repair</code></h3>
-        <p>From any shell, including one you opened from Task Manager.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Panic path 4</span>
-        <h3><code>docs/recovery.md</code></h3>
-        <p>The by-hand worst case, written down before it was ever needed.</p>
-      </div>
-    </div>
-
-    <p style="margin-top:34px">
-      Underneath all four is an undo journal. Every mutating step in a swap writes down what
-      it is about to change, and the previous value, <em>before</em> it acts. The journal is
-      cleared once the swap commits. If a swap is ever interrupted, the next start of the
-      chooser or the next <code>winmarchy</code> command finds a journal that is not empty
-      and replays it in reverse before doing anything else.
-    </p>
-
-    <p>And when you have had enough of it entirely:</p>
-
-    <div class="cli">
-      <div class="cli__head">
-        <span>Uninstall</span>
-        <button class="copy" type="button" data-copy="uninstall">Copy</button>
-      </div>
-      <pre id="uninstall"><span class="p">PS&gt; </span>powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1</pre>
-    </div>
-
-    <p style="font-size:15.5px">
-      Windows 11 mode re-asserted, both autostart entries gone, the tray icon and the Start
-      menu folder and the PATH entry gone, the Winmarchy colour schemes taken out of Windows
-      Terminal while your own settings stay put, your pre-install GlazeWM and yasb configs
-      restored from the oldest backup set. It works even when an install half-failed.
-    </p>
-  </section>
-
-  <!-- ---------------------------------------------------------------- -->
-  <!-- What it is not                                                   -->
-  <!-- ---------------------------------------------------------------- -->
-
-  <section class="section" id="limits" aria-labelledby="limits-h">
-    <p class="section__label">Honest limitations</p>
-    <h2 id="limits-h">What it is not</h2>
-    <p class="lede">
-      Windows is not a Linux compositor, and four walls cannot be climbed from user space.
-      Better you read this here than find it out on a Tuesday.
-    </p>
-
-    <ul style="margin-top:26px;font-size:16.5px">
-      <li>
-        <strong>No animations.</strong> DWM owns composition, so there is no frame-level
-        animation or clipping of other applications' content. GlazeWM places windows, it does
-        not animate them.
-      </li>
-      <li>
-        <strong>Elevated windows do as they please.</strong> UIPI means an unelevated window
-        manager cannot move them, so an admin Task Manager or installer will sit where it
-        likes.
-      </li>
-      <li>
-        <strong>Some keys are simply not yours.</strong> The secure desktop,
-        <kbd>Win</kbd> <kbd>L</kbd> and exclusive-fullscreen games bypass low-level keyboard
-        hooks entirely.
-      </li>
-      <li>
-        <strong>Some applications fight placement.</strong> Electron apps and UWP dialogs
-        especially. Window rules cover the known offenders and more can be added over time.
-      </li>
-      <li>
-        <strong>The sign-in screen stays Microsoft's.</strong> Choosing your desktop there
-        would mean writing a credential provider: a COM DLL registered under HKLM and loaded
-        into the secure desktop, needing administrator rights, and a faulty one leaves a
-        machine nobody can sign into, on the one screen none of the panic paths can reach.
-        So Winmarchy themes the sign-in backdrop and leaves the sign-in box alone. You choose
-        your desktop a second later, at the chooser.
-      </li>
-      <li>
-        <strong>Windows 11 only.</strong> Build 22000 or later. Windows 10 is out of scope.
-      </li>
-      <li>
-        <strong>And it is still not Omarchy.</strong> It is a port of the feel, not the
-        internals, assembled from Windows parts. If you can run Linux, run Omarchy.
-      </li>
-    </ul>
-  </section>
+  <div class="themes">
+    <ul id="theme-grid" aria-label="Themes"></ul>
+    <p>Eight themes ship. This page is wearing them.</p>
+  </div>
 
 </main>
 
 <footer class="footer">
-  <ul class="footer__links">
-    <li><a href="https://github.com/Mathew-Harvey/WinOmarchy">Source</a></li>
-    <li><a href="https://github.com/Mathew-Harvey/WinOmarchy#readme">Manual</a></li>
-    <li><a href="https://github.com/Mathew-Harvey/WinOmarchy/issues">Issues</a></li>
-    <li><a href="https://omarchy.org">Omarchy</a></li>
-    <li><a href="https://github.com/glzr-io/glazewm">GlazeWM</a></li>
-    <li><a href="https://github.com/amnweb/yasb">yasb</a></li>
-    <li><a href="https://www.flowlauncher.com">Flow Launcher</a></li>
-  </ul>
+  <div class="footer__subhead">
+    <p>Also by <a href="https://github.com/Mathew-Harvey">Mat Harvey</a></p>
+  </div>
 
-  <p class="footer__subhead">Also by Mat Harvey</p>
+  <div class="footer__buttons">
+    <a href="https://thebodyweightgym.org/"><img src="data:image/png;base64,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" width="268" height="72" alt="The Bodyweight Gym"></a>
+    <a href="https://my-app-hub.com/"><img src="data:image/png;base64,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" width="98" height="66" alt="AppHub"></a>
+    <a class="footer__wordmark" href="https://webintel.dev/">web<span>intel</span></a>
+  </div>
 
-  <ul class="footer__projects">
-    <li>
-      <a href="https://thebodyweightgym.org/">
-        <strong>The Bodyweight Gym</strong>
-        <span>Your body, your journey. Free bodyweight strength, mobility and skills training.</span>
-      </a>
-    </li>
-    <li>
-      <a href="https://my-app-hub.com/">
-        <strong>AppHub</strong>
-        <span>Your team's tools, all in one place. Build and share AI-powered tools without deploying anything.</span>
-      </a>
-    </li>
-    <li>
-      <a href="https://webintel.dev/">
-        <strong>WebIntel</strong>
-        <span>Link previews and screenshots via one API, for developers and for agents.</span>
-      </a>
-    </li>
-  </ul>
-
-  <p>
-    Winmarchy is MIT licensed. Omarchy is by <a href="https://dhh.dk">DHH</a> at
-    <a href="https://37signals.com">37signals</a>, and this is a port of its feel, not its
-    internals. The theme palettes are carried over from it.
-  </p>
-  <p>
-    GlazeWM is GPL-3.0 and is installed through winget, never vendored here. Windows and
-    Windows 11 are trademarks of Microsoft, who have nothing to do with this.
-  </p>
-  <p>Built by Mat Harvey, mostly so he never has to lose that evening again.</p>
+  <div class="footer__licence">
+    <p>
+      Winmarchy is MIT. Omarchy is by <a href="https://dhh.dk">DHH</a> at
+      <a href="https://37signals.com">37signals</a>, and this is a port of the feel, not the
+      internals. <a href="https://github.com/glzr-io/glazewm">GlazeWM</a> is GPL-3.0,
+      installed through winget, never vendored.
+    </p>
+  </div>
 </footer>
 
 <script>
 (function () {
   'use strict';
 
-  /* ---------------------------------------------------------------- */
-  /* The eight palettes, copied verbatim from themes/*.json in the     */
-  /* Winmarchy repository so this page and the installer never drift.  */
-  /* ---------------------------------------------------------------- */
-
+  /* The eight palettes, copied verbatim from themes/*.json in the
+     WinOmarchy repository so the page and the installer never drift. */
   var THEMES = [
     { name: 'tokyo-night', label: 'Tokyo Night', mode: 'dark', c: {
       accent: '#7aa2f7', selection: '#292e42', muted: '#414868',
       bg: '#1a1b26', bgDark: '#13141c', bgDarker: '#0e0e14', bgLight: '#24283b',
       fg: '#a9b1d6', fgDark: '#565f89', fgLight: '#b4bee6', fgBright: '#c0caf5',
-      red: '#f7768e', yellow: '#e0af68', orange: '#eb927b', green: '#9ece6a',
-      cyan: '#449dab', blue: '#7aa2f7', magenta: '#ad8ee6' } },
+      green: '#9ece6a' } },
 
     { name: 'catppuccin', label: 'Catppuccin', mode: 'dark', c: {
       accent: '#89b4fa', selection: '#45475a', muted: '#585b70',
       bg: '#1e1e2e', bgDark: '#161622', bgDarker: '#101019', bgLight: '#313244',
       fg: '#cdd6f4', fgDark: '#6c7086', fgLight: '#bac2de', fgBright: '#cdd6f4',
-      red: '#f38ba8', yellow: '#f9e2af', orange: '#f6b6ab', green: '#a6e3a1',
-      cyan: '#94e2d5', blue: '#89b4fa', magenta: '#f5c2e7' } },
+      green: '#a6e3a1' } },
 
     { name: 'gruvbox', label: 'Gruvbox', mode: 'dark', c: {
       accent: '#7daea3', selection: '#504945', muted: '#665c54',
       bg: '#282828', bgDark: '#1e1e1e', bgDarker: '#161616', bgLight: '#3c3836',
       fg: '#d4be98', fgDark: '#7c6f64', fgLight: '#bdae93', fgBright: '#d4be98',
-      red: '#ea6962', yellow: '#d8a657', orange: '#e1875c', green: '#a9b665',
-      cyan: '#89b482', blue: '#7daea3', magenta: '#d3869b' } },
+      green: '#a9b665' } },
 
     { name: 'nord', label: 'Nord', mode: 'dark', c: {
       accent: '#81a1c1', selection: '#434c5e', muted: '#4c566a',
       bg: '#2e3440', bgDark: '#222730', bgDarker: '#191c23', bgLight: '#3b4252',
       fg: '#d8dee9', fgDark: '#667080', fgLight: '#adb5c4', fgBright: '#d8dee9',
-      red: '#bf616a', yellow: '#ebcb8b', orange: '#d5967a', green: '#a3be8c',
-      cyan: '#88c0d0', blue: '#81a1c1', magenta: '#b48ead' } },
+      green: '#a3be8c' } },
 
     { name: 'everforest', label: 'Everforest', mode: 'dark', c: {
       accent: '#7fbbb3', selection: '#3d484d', muted: '#475258',
       bg: '#2d353b', bgDark: '#21272c', bgDarker: '#181d20', bgLight: '#343f44',
       fg: '#d3c6aa', fgDark: '#4f585e', fgLight: '#9da9a0', fgBright: '#d3c6aa',
-      red: '#e67e80', yellow: '#dbbc7f', orange: '#e09d7f', green: '#a7c080',
-      cyan: '#83c092', blue: '#7fbbb3', magenta: '#d699b6' } },
+      green: '#a7c080' } },
 
     { name: 'rose-pine', label: 'Rose Pine', mode: 'light', c: {
       accent: '#56949f', selection: '#dfdad9', muted: '#cecacd',
       bg: '#faf4ed', bgDark: '#ede7e1', bgDarker: '#e1dbd5', bgLight: '#f2e9e1',
       fg: '#575279', fgDark: '#9893a5', fgLight: '#6e6a86', fgBright: '#575279',
-      red: '#b4637a', yellow: '#ea9d34', orange: '#cf8057', green: '#286983',
-      cyan: '#d7827e', blue: '#56949f', magenta: '#907aa9' } },
+      green: '#286983' } },
 
     { name: 'matte-black', label: 'Matte Black', mode: 'dark', c: {
       accent: '#e68e0d', selection: '#2a2a2a', muted: '#333333',
       bg: '#121212', bgDark: '#0d0d0d', bgDarker: '#090909', bgLight: '#1e1e1e',
       fg: '#bebebe', fgDark: '#555555', fgLight: '#8a8a8d', fgBright: '#bebebe',
-      red: '#d35f5f', yellow: '#b91c1c', orange: '#c63d3d', green: '#ffc107',
-      cyan: '#bebebe', blue: '#e68e0d', magenta: '#d35f5f' } },
+      green: '#ffc107' } },
 
     { name: 'kanagawa', label: 'Kanagawa', mode: 'dark', c: {
       accent: '#dcd7ba', selection: '#363646', muted: '#54546d',
       bg: '#1f1f28', bgDark: '#17171e', bgDarker: '#111116', bgLight: '#223249',
       fg: '#dcd7ba', fgDark: '#727169', fgLight: '#c8c093', fgBright: '#dcd7ba',
-      red: '#c34043', yellow: '#c0a36e', orange: '#c17158', green: '#76946a',
-      cyan: '#6a9589', blue: '#7e9cd8', magenta: '#957fb8' } }
+      green: '#76946a' } }
   ];
 
   var VAR_FOR = {
     accent: '--accent', selection: '--selection', muted: '--muted',
     bg: '--bg', bgDark: '--bg-dark', bgDarker: '--bg-darker', bgLight: '--bg-light',
     fg: '--fg', fgDark: '--fg-dark', fgLight: '--fg-light', fgBright: '--fg-bright',
-    red: '--red', yellow: '--yellow', orange: '--orange', green: '--green',
-    cyan: '--cyan', blue: '--blue', magenta: '--magenta'
+    green: '--green'
   };
 
   var root = document.documentElement;
@@ -1376,55 +669,41 @@ main { padding: 0 var(--gutter); }
     var buttons = document.querySelectorAll('.theme-btn');
     var i;
     for (i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute('aria-pressed', buttons[i].dataset.theme === theme.name ? 'true' : 'false');
+      buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme') === theme.name ? 'true' : 'false');
     }
 
     try { window.localStorage.setItem(STORE, theme.name); } catch (e) { /* private mode */ }
   }
 
-  /* Build the theme picker. Every swatch is a real value from the file. */
   var grid = document.getElementById('theme-grid');
   if (grid) {
     THEMES.forEach(function (theme) {
+      var li = document.createElement('li');
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'theme-btn';
-      btn.dataset.theme = theme.name;
+      btn.setAttribute('data-theme', theme.name);
       btn.setAttribute('aria-pressed', 'false');
-
-      var nm = document.createElement('span');
-      nm.className = 'nm';
-      nm.appendChild(document.createTextNode(theme.label));
-      var mode = document.createElement('em');
-      mode.appendChild(document.createTextNode(theme.mode));
-      nm.appendChild(mode);
-      btn.appendChild(nm);
-
-      var strip = document.createElement('span');
-      strip.className = 'swatches';
-      ['bg', 'accent', 'red', 'yellow', 'green', 'magenta', 'fg'].forEach(function (k) {
+      btn.title = theme.label;
+      btn.setAttribute('aria-label', theme.label);
+      ['bg', 'accent', 'green', 'fg'].forEach(function (k) {
         var chip = document.createElement('i');
         chip.style.background = theme.c[k];
-        strip.appendChild(chip);
+        btn.appendChild(chip);
       });
-      btn.appendChild(strip);
-
       btn.addEventListener('click', function () { applyTheme(theme); });
-      grid.appendChild(btn);
+      li.appendChild(btn);
+      grid.appendChild(li);
     });
   }
 
-  /* Restore whatever was picked last time, default tokyo-night. */
   var saved = null;
   try { saved = window.localStorage.getItem(STORE); } catch (e) { /* private mode */ }
   var start = THEMES[0];
   THEMES.forEach(function (t) { if (t.name === saved) { start = t; } });
   applyTheme(start);
 
-  /* ---------------------------------------------------------------- */
-  /* The chooser mock: click a side, it selects, like the real one.    */
-  /* ---------------------------------------------------------------- */
-
+  /* The chooser mock: click a side and it selects, like the real one. */
   var halves = document.querySelectorAll('.half');
   var h;
   for (h = 0; h < halves.length; h++) {
@@ -1435,7 +714,7 @@ main { padding: 0 var(--gutter); }
     });
   }
 
-  /* A real clock in the mock bar, in the format the bar actually uses. */
+  /* A real clock in the mock bar, in the format the bar itself uses. */
   var clock = document.getElementById('mock-clock');
   function tick() {
     if (!clock) { return; }
@@ -1448,50 +727,6 @@ main { padding: 0 var(--gutter); }
   }
   tick();
   window.setInterval(tick, 20000);
-
-  /* ---------------------------------------------------------------- */
-  /* Copy buttons                                                     */
-  /* ---------------------------------------------------------------- */
-
-  function copyText(text, button) {
-    function done() {
-      var was = button.textContent;
-      button.textContent = 'Copied';
-      button.setAttribute('data-done', '1');
-      window.setTimeout(function () {
-        button.textContent = was;
-        button.removeAttribute('data-done');
-      }, 1800);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
-      return;
-    }
-    fallback(text, done);
-  }
-
-  function fallback(text, done) {
-    var box = document.createElement('textarea');
-    box.value = text;
-    box.setAttribute('readonly', '');
-    box.style.position = 'fixed';
-    box.style.opacity = '0';
-    document.body.appendChild(box);
-    box.select();
-    try { document.execCommand('copy'); done(); } catch (e) { /* nothing to do */ }
-    document.body.removeChild(box);
-  }
-
-  var copies = document.querySelectorAll('.copy');
-  var ci;
-  for (ci = 0; ci < copies.length; ci++) {
-    copies[ci].addEventListener('click', function () {
-      var target = document.getElementById(this.dataset.copy);
-      if (!target) { return; }
-      var text = target.textContent.replace(/^PS>\s*/, '');
-      copyText(text, this);
-    });
-  }
 })();
 </script>
 </body>
