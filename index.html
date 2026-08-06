@@ -5,7 +5,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="initial-scale=1, width=device-width">
-<meta name="description" content="Windows 11 with makeup on. An Omarchy-inspired desktop for gaming and sim rigs, with stock Windows always one click away.">
+<meta name="description" content="Windows 11 with makeup on. An Omarchy-inspired desktop for gaming and sim rigs, with stock Windows always one click away. Try both halves in the browser before you download it.">
 
 <meta property="og:site_name" content="Winmarchy">
 <meta property="og:title" content="Winmarchy">
@@ -55,6 +55,9 @@
   --space-xxxx-large: 6em;
 
   --transition: 0.15s cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* How much of the screen the Windows half owns. The grip writes it. */
+  --split: 50%;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -77,8 +80,8 @@ body {
   transition: background var(--transition), color var(--transition);
 }
 
-h1, p, ul, figure { margin: 0; }
-ul { list-style: none; padding: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { list-style: none; padding: 0; }
 img, svg { display: block; }
 
 a {
@@ -219,157 +222,568 @@ a {
 }
 
 .note { color: var(--fg-dark); text-align: center; }
+.note--left { text-align: left; }
 .note code { color: var(--fg-light); font: inherit; white-space: nowrap; }
 
 /* -------------------------------------------------------------------- */
-/* Main: the chooser, and the eight palettes                             */
+/* Main                                                                  */
 /* -------------------------------------------------------------------- */
 
 .main {
   display: grid;
-  gap: var(--space-large);
+  gap: var(--space-xxxx-large);
   margin-block: var(--space-xx-large);
   padding-inline: var(--space-large);
 }
 
-/* Geometry and hover behaviour copied from chooser/ui/style.css in the
-   Winmarchy repository, so this is the real thing at a smaller size. */
-.stage {
+.section { display: grid; gap: var(--space-medium); justify-items: center; }
+.section__body { display: grid; gap: var(--space-large); max-width: 46em; width: 100%; }
+
+.section h2 {
+  color: var(--fg-bright);
+  font-size: var(--font-size-medium);
+  font-weight: 700;
+  text-align: center;
+}
+
+.lede { color: var(--fg-dark); text-align: center; }
+
+/* -------------------------------------------------------------------- */
+/* The rig: two live desktops behind one draggable divider               */
+/* -------------------------------------------------------------------- */
+
+.rig { display: grid; gap: var(--space-medium); justify-items: center; width: 100%; }
+
+.rig__wrap { container-type: inline-size; max-width: 62em; width: 100%; }
+
+.rig__caption {
+  color: var(--fg-dark);
+  display: flex;
+  gap: var(--space-medium);
+  margin-bottom: var(--space-small);
+}
+
+.rig__caption b { color: var(--fg-bright); font-weight: 700; }
+.rig__caption > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rig__caption .right { margin-left: auto; text-align: right; }
+
+/* Geometry and hover behaviour follow chooser/ui/style.css in the
+   Winmarchy repository, so this is the real thing at a smaller size.
+   Everything inside the screen is sized in em against one font-size, so
+   the whole desktop scales with the container instead of reflowing. */
+.screen {
+  aspect-ratio: 16 / 10;
   background: #000;
   border-radius: 0.75em;
-  display: flex;
-  height: clamp(240px, 34vw, 420px);
-  justify-self: center;
-  max-width: 62em;
+  box-shadow: 0 2em 5em -1.5em rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  font-size: clamp(5px, 1.42cqw, 14px);
   overflow: hidden;
+  position: relative;
+  touch-action: manipulation;
   width: 100%;
 }
 
-.half {
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  flex: 1 1 50%;
-  font: inherit;
-  overflow: hidden;
-  padding: 0;
-  position: relative;
-  transition: flex-basis 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+@supports not (width: 1cqw) {
+  .screen { font-size: clamp(5px, 1.2vw, 13px); }
 }
 
-.half .veil {
-  background: rgba(0, 0, 0, 0.38);
+.screen.armed { box-shadow: 0 2em 5em -1.5em rgba(0, 0, 0, 0.6), inset 0 0 0 2px var(--accent); }
+.screen:focus { outline: none; }
+
+.layer { inset: 0; overflow: hidden; position: absolute; }
+.layer--win { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.layer--oma { clip-path: inset(0 0 0 var(--split)); }
+
+.seam {
+  background: rgba(255, 255, 255, 0.5);
+  bottom: 0;
+  left: var(--split);
+  margin-left: -1px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 2px;
+  z-index: 5;
+}
+
+.grip {
+  background: #f4f5f7;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0.4em 1.4em rgba(0, 0, 0, 0.55);
+  color: #16171c;
+  cursor: ew-resize;
+  display: grid;
+  height: clamp(30px, 3.6cqw, 42px);
+  /* Clamped, not pinned to the seam: at either extreme half the grip would
+     sit outside the screen, and the clipped half cannot be grabbed. */
+  left: clamp(22px, var(--split), calc(100% - 22px));
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  width: clamp(30px, 3.6cqw, 42px);
+  z-index: 6;
+}
+
+@supports not (width: 1cqw) {
+  .grip { height: 34px; width: 34px; }
+}
+
+.grip svg { fill: currentColor; height: 58%; width: 58%; }
+.grip:hover { background: #fff; }
+
+/* -------------------------------------------------------------------- */
+/* Windows 11 half. Fixed colours on purpose: the whole promise is that   */
+/* this side stays untouched, so it does not follow the palette.          */
+/* -------------------------------------------------------------------- */
+
+.win-desk {
+  background:
+    radial-gradient(46% 40% at 52% 44%, rgba(120, 195, 255, 0.42), transparent 72%),
+    radial-gradient(90% 80% at 26% 12%, #2f74ac 0%, #17456f 42%, #0a2745 76%, #061a30 100%);
+  color: #fff;
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   inset: 0;
   position: absolute;
-  transition: background 300ms ease;
 }
 
-.half:hover .veil, .half:focus-visible .veil, .half.selected .veil { background: rgba(0, 0, 0, 0.08); }
-.half:hover, .half:focus-visible, .half.selected { flex-basis: 56%; }
+.dicons { display: grid; gap: 1.3em; left: 1em; position: absolute; top: 1em; width: 5em; }
+.dicon { display: grid; font-size: 0.72em; gap: 0.4em; justify-items: center; text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+.dicon svg { height: 2.3em; width: 2.3em; }
 
-.half.selected::after {
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 0.6em;
-  content: '';
-  inset: 10px;
-  pointer-events: none;
+.win-area { inset: 0 0 3.4em 0; position: absolute; }
+
+.w {
+  background: #fbfbfd;
+  border-radius: 0.55em;
+  box-shadow: 0 1.1em 2.4em -0.5em rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   position: absolute;
 }
 
-.half-label {
-  bottom: 9%;
-  color: #fff;
+.w.is-focus { box-shadow: 0 1.8em 3.4em -0.5em rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.55); }
+
+.w-bar {
+  align-items: center;
+  background: #eceef2;
+  color: #1b1b1b;
+  cursor: grab;
+  display: flex;
+  flex: none;
+  font-size: 0.78em;
+  gap: 0.55em;
+  height: 2.3em;
+  padding-left: 0.8em;
+  touch-action: none;
+  user-select: none;
+}
+
+.w.is-focus .w-bar { background: #e1e5ea; }
+.w-bar > svg { flex: none; height: 1.15em; width: 1.15em; }
+.w-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-cap { display: flex; height: 100%; margin-left: auto; }
+
+.w-cap button {
+  background: transparent;
+  border: 0;
+  color: #1b1b1b;
+  cursor: pointer;
+  display: grid;
+  padding: 0;
+  place-items: center;
+  width: 2.7em;
+}
+
+.w-cap button svg { height: 0.85em; width: 0.85em; }
+.w-cap button:hover { background: rgba(0, 0, 0, 0.09); }
+.w-cap .x:hover { background: #c42b1c; color: #fff; }
+
+/* Taskbar */
+
+.tbar {
+  align-items: center;
+  backdrop-filter: blur(1.4em);
+  background: rgba(26, 28, 33, 0.84);
+  bottom: 0;
+  display: flex;
+  height: 3.4em;
   left: 0;
-  padding-inline: 0.5em;
-  pointer-events: none;
   position: absolute;
   right: 0;
-  text-align: center;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
 }
 
-.half-label strong { display: block; font-size: 200%; font-weight: 700; line-height: 1.1; }
-.half-label span { display: block; margin-top: 0.4em; opacity: 0.85; }
+.tbar-mid { display: flex; gap: 0.3em; left: 50%; position: absolute; transform: translateX(-50%); }
 
-.divider { background: rgba(255, 255, 255, 0.16); width: 2px; z-index: 3; }
-
-#win11-face {
-  align-items: center;
-  background: linear-gradient(135deg, #0f3460 0%, #16537e 45%, #1a6b8f 100%);
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  position: absolute;
-}
-
-.winlogo {
+.tbtn {
+  background: transparent;
+  border: 0;
+  border-radius: 0.35em;
+  color: #e9edf2;
+  cursor: pointer;
   display: grid;
-  filter: drop-shadow(0 6px 30px rgba(0, 0, 0, 0.45));
-  gap: 7px;
-  grid-template-columns: repeat(2, clamp(30px, 5.5vw, 72px));
-  grid-template-rows: repeat(2, clamp(30px, 5.5vw, 72px));
+  height: 2.6em;
+  place-items: center;
+  position: relative;
+  width: 2.6em;
 }
 
-.winlogo span { background: #4cc2ff; border-radius: 2px; }
+.tbtn svg { height: 1.45em; width: 1.45em; }
+.tbtn:hover { background: rgba(255, 255, 255, 0.11); }
+.tbtn.active { background: rgba(255, 255, 255, 0.14); }
 
-#omarchy-face {
+.tbtn.on::after {
+  background: #6ba8dd;
+  border-radius: 1em;
+  bottom: 0.16em;
+  content: '';
+  height: 0.16em;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  transition: width var(--transition);
+  width: 0.9em;
+}
+
+.tbtn.on.is-focus::after { background: #4cc2ff; width: 1.4em; }
+
+.tray { align-items: center; color: #e9edf2; display: flex; font-size: 0.68em; gap: 0.7em; margin-left: auto; padding-right: 1.1em; }
+.tray svg { height: 1.15em; width: 1.15em; }
+.tray-clock { line-height: 1.3; text-align: right; white-space: nowrap; }
+
+/* Start menu */
+
+.start {
+  backdrop-filter: blur(2em);
+  background: rgba(43, 44, 50, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.7em;
+  bottom: 4em;
+  box-shadow: 0 1.6em 3.2em rgba(0, 0, 0, 0.55);
+  left: 50%;
+  padding: 1.1em;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(76%, 32em);
+}
+
+.start-search {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 1.4em;
+  color: #b9c0ca;
+  display: flex;
+  font-size: 0.76em;
+  gap: 0.6em;
+  height: 2.6em;
+  overflow: hidden;
+  padding-inline: 1em;
+  white-space: nowrap;
+}
+
+.start-search svg { flex: none; height: 1.1em; width: 1.1em; }
+.start-head { color: #cfd5dd; font-size: 0.7em; margin-top: 1.2em; }
+.start-grid { display: grid; gap: 0.4em; grid-template-columns: repeat(auto-fit, minmax(4.6em, 1fr)); margin-top: 0.5em; }
+
+.start-app {
+  background: transparent;
+  border: 0;
+  border-radius: 0.4em;
+  color: #eef1f6;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  font-size: 0.66em;
+  gap: 0.5em;
+  justify-items: center;
+  padding: 0.9em 0.3em;
+  text-align: center;
+}
+
+.start-app svg { height: 1.9em; width: 1.9em; }
+.start-app:hover { background: rgba(255, 255, 255, 0.11); }
+.start-app b { color: #8fd0ff; font-weight: 700; }
+
+/* -------------------------------------------------------------------- */
+/* Omarchy half. Drawn entirely from the palette, like the real chooser.  */
+/* Bar layout follows chooser/BarWindow.cs: menu, workspaces and title    */
+/* on the left, clock in the centre, CPU, RAM, volume and power right.    */
+/* -------------------------------------------------------------------- */
+
+.oma-desk {
   background:
     radial-gradient(1100px 800px at 82% 92%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
     linear-gradient(180deg, var(--bg-darker) 0%, var(--bg) 55%, var(--bg-light) 100%);
   display: flex;
   flex-direction: column;
+  font-family: var(--font-family);
   inset: 0;
   position: absolute;
 }
 
-.mock-bar {
+.oma-bar {
   align-items: center;
   background: var(--bg-darker);
   border-radius: 0.4em;
   color: var(--fg);
-  display: flex;
-  font-size: 80%;
-  gap: 1.2em;
-  height: 2.4em;
-  margin: 0.8em 1em 0;
+  display: grid;
+  flex: none;
+  font-size: 0.82em;
+  gap: 0.8em;
+  grid-template-columns: 1fr auto 1fr;
+  height: 2.7em;
+  margin: 1em 1.3em 0;
   padding-inline: 0.9em;
-  white-space: nowrap;
 }
 
-.mock-bar .menu-btn { color: var(--accent); font-weight: 700; }
-.mock-bar .ws { display: flex; gap: 5px; }
-.mock-bar .ws i { background: var(--muted); border-radius: 50%; height: 7px; width: 7px; }
-.mock-bar .ws i.on { background: var(--accent); }
-.mock-clock { color: var(--fg-bright); margin-left: auto; }
-.mock-stats { color: var(--fg-dark); }
+.bar-l { align-items: center; display: flex; gap: 0.5em; min-width: 0; }
+.bar-r { align-items: center; color: var(--fg); display: flex; gap: 0.7em; justify-content: flex-end; min-width: 0; }
+.bar-c { color: var(--fg-bright); white-space: nowrap; }
+.bar-title { color: var(--fg-dark); overflow: hidden; padding-left: 0.3em; text-overflow: ellipsis; white-space: nowrap; }
+.bar-r .stat { white-space: nowrap; }
+.bar-r svg { flex: none; height: 1.15em; width: 1.15em; }
 
-.mock-tiles { display: flex; flex: 1; gap: 0.7em; margin: 0.7em 1em 1em; min-height: 0; }
+.menu-btn { background: none; border: 0; color: var(--accent); cursor: pointer; display: grid; flex: none; padding: 0 0.2em; place-items: center; }
+.menu-btn svg { height: 1.2em; width: 1.2em; }
+
+.ws-btn {
+  background: transparent;
+  border: 1px solid var(--bg-dark);
+  border-radius: 0.15em;
+  color: var(--fg-dark);
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  line-height: 1.5;
+  padding: 0 0.5em;
+}
+
+.ws-btn.has { border-color: var(--muted); color: var(--fg); }
+.ws-btn.on { background: var(--accent); border-color: var(--accent); color: var(--bg-darker); font-weight: 700; }
+
+.oma-tiles { display: flex; flex: 1; gap: 0.8em; margin: 0.8em 1.3em 1.3em; min-height: 0; }
 
 .tile {
   background: var(--bg-dark);
   border: 2px solid var(--muted);
-  border-radius: 0.55em;
+  border-radius: 0.5em;
+  cursor: pointer;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0.65em;
   min-height: 0;
-  padding: 0.9em;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.tile.focused {
-  border-color: var(--accent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent);
-  flex: 1.4;
+.tile.wide { flex: 1.45; }
+.tile.on { border-color: var(--accent); box-shadow: 0 0 1.8em color-mix(in srgb, var(--accent) 32%, transparent); }
+.tile-col { display: flex; flex: 1; flex-direction: column; gap: 0.8em; min-height: 0; min-width: 0; }
+
+.oma-empty {
+  align-items: center;
+  border: 2px dashed var(--muted);
+  border-radius: 0.5em;
+  color: var(--fg-dark);
+  display: flex;
+  flex: 1;
+  font-size: 0.85em;
+  justify-content: center;
+  line-height: 1.6;
+  padding: 1em;
+  text-align: center;
 }
 
-.tile-col { display: flex; flex: 1; flex-direction: column; gap: 0.7em; min-height: 0; }
-.tile-col .tile { flex: 1; }
+/* Launcher, system menu and the keymap overlay */
 
-.line { background: var(--selection); border-radius: 4px; display: block; flex: none; height: 8px; }
-.line.w40 { width: 40%; }
-.line.w60 { width: 60%; }
-.line.w80 { width: 80%; }
-.line.prompt { background: var(--accent); opacity: 0.85; width: 26%; }
+.overlay { inset: 0; position: absolute; }
+.overlay-veil { background: rgba(0, 0, 0, 0.45); inset: 0; position: absolute; }
+
+.launch {
+  background: var(--bg-darker);
+  border: 1px solid var(--muted);
+  border-radius: 0.5em;
+  box-shadow: 0 1.6em 3.2em rgba(0, 0, 0, 0.55);
+  left: 50%;
+  overflow: hidden;
+  position: absolute;
+  top: 15%;
+  transform: translateX(-50%);
+  width: min(70%, 30em);
+}
+
+.launch-in { border-bottom: 1px solid var(--bg-light); color: var(--fg-bright); font-size: 0.9em; padding: 0.85em 1em; white-space: nowrap; }
+.launch-in .ph { color: var(--fg-dark); }
+.launch-cur { background: var(--accent); display: inline-block; height: 1em; margin-bottom: -0.15em; width: 0.5em; }
+
+.launch-row {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.82em;
+  gap: 0.8em;
+  padding: 0.55em 1em;
+  text-align: left;
+  width: 100%;
+}
+
+.launch-row svg { flex: none; height: 1.1em; width: 1.1em; }
+.launch-row .sub { color: var(--fg-dark); margin-left: auto; padding-left: 1em; }
+.launch-row.on, .launch-row:hover { background: var(--selection); color: var(--fg-bright); }
+.launch-note { color: var(--fg-dark); font-size: 0.8em; padding: 0.7em 1em; }
+
+.omenu {
+  background: var(--bg-darker);
+  border: 1px solid var(--muted);
+  border-radius: 0.4em;
+  box-shadow: 0 1.2em 2.4em rgba(0, 0, 0, 0.5);
+  left: 1.3em;
+  overflow: hidden;
+  position: absolute;
+  top: 4.2em;
+  width: min(56%, 17em);
+}
+
+.omenu button {
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-size: 0.8em;
+  padding: 0.5em 1em;
+  text-align: left;
+  width: 100%;
+}
+
+.omenu button:hover { background: var(--selection); color: var(--fg-bright); }
+.omenu hr { border: 0; border-top: 1px solid var(--bg-light); margin: 0.2em 0; }
+
+.keys-card {
+  background: var(--bg-darker);
+  border: 1px solid var(--muted);
+  border-radius: 0.5em;
+  color: var(--fg);
+  font-size: 0.74em;
+  left: 50%;
+  padding: 1.4em 1.6em;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(82%, 32em);
+}
+
+.keys-card h3 { color: var(--fg-bright); font-size: 1em; font-weight: 700; margin-bottom: 0.9em; }
+.keys-card dl { display: grid; gap: 0.3em 1.2em; grid-template-columns: auto 1fr; }
+.keys-card dt { color: var(--accent); white-space: nowrap; }
+.keys-card dd { color: var(--fg); }
+.keys-card .foot { color: var(--fg-dark); margin-top: 1em; }
+
+/* Window bodies. One markup, two palettes: the Windows layer keeps the
+   colours those apps actually have, the Omarchy layer wears the theme. */
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.74em;
+  gap: 0.6em;
+  min-height: 0;
+  overflow: hidden;
+  padding: 1em;
+  text-align: left;
+}
+
+.ln { background: currentColor; border-radius: 0.3em; flex: none; height: 0.55em; opacity: 0.24; }
+.w40 { width: 40%; } .w55 { width: 55%; } .w70 { width: 70%; } .w85 { width: 85%; }
+.body .row { align-items: center; display: flex; gap: 0.6em; }
+.body .row svg { flex: none; height: 1.1em; width: 1.1em; }
+
+.body--term { background: #0c0c0c; color: #d0d0d0; font-family: var(--font-family); }
+.body--term .p { color: #79c46b; }
+.body--term .dim { opacity: 0.55; }
+.body--term .cur { animation: blink 1.1s steps(2, start) infinite; background: currentColor; display: inline-block; height: 1em; margin-bottom: -0.15em; width: 0.5em; }
+.layer--oma .body--term { background: var(--bg-darker); color: var(--fg); }
+.layer--oma .body--term .p { color: var(--green); }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.body--code { background: #1e1e1e; color: #9aa4b4; font-family: var(--font-family); }
+.body--code .kw { color: #c586c0; }
+.body--code .fn { color: #dcdcaa; }
+.body--code .str { color: #ce9178; }
+.layer--oma .body--code { background: var(--bg-darker); color: var(--fg-dark); }
+.layer--oma .body--code .kw { color: var(--accent); }
+.layer--oma .body--code .fn { color: var(--fg-bright); }
+.layer--oma .body--code .str { color: var(--green); }
+
+.body--files { background: #f9f9f9; color: #26282c; }
+.body--files .row svg { color: #e3b341; }
+.layer--oma .body--files { background: var(--bg-dark); color: var(--fg); }
+.layer--oma .body--files .row svg { color: var(--accent); }
+
+.body--game {
+  background: linear-gradient(180deg, #08243f 0%, #2b6ea8 52%, #d9954f 74%, #5f3e2c 100%);
+  color: #fff;
+  justify-content: space-between;
+}
+
+.body--game .hud { font-family: var(--font-family); letter-spacing: 0.08em; opacity: 0.85; }
+.body--game svg { align-self: center; height: 2.6em; opacity: 0.9; width: 2.6em; }
+
+.body--real { background: #14161c; color: #b9c0cc; gap: 0.9em; justify-content: center; }
+.body--real b { color: #fff; }
+.body--real a { color: #6cb6ff; }
+.layer--oma .body--real { background: var(--bg-darker); color: var(--fg); }
+.layer--oma .body--real b { color: var(--fg-bright); }
+.layer--oma .body--real a { color: var(--accent); }
+
+@container (max-width: 480px) {
+  .dicons { display: none; }
+  .bar-r .stat { display: none; }
+  .ws-btn.hi { display: none; }
+  .bar-title { display: none; }
+  .keys-card { font-size: 0.66em; }
+  .launch-row .sub { display: none; }
+}
+
+/* -------------------------------------------------------------------- */
+/* Key chips under the rig                                               */
+/* -------------------------------------------------------------------- */
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-small); justify-content: center; max-width: 62em; }
+
+.chip {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 0.35em;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 85%;
+  gap: 0.7em;
+  padding: 0.35em 0.7em;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.chip kbd { color: var(--accent); font: inherit; font-weight: 700; }
+.chip:hover { border-color: var(--accent); color: var(--fg-bright); }
+.chip--go { border-color: var(--fg-dark); }
+.chip--go:hover { border-color: var(--accent); }
+
+.rig__hint { color: var(--fg-dark); max-width: 46em; text-align: center; }
+.rig__hint b { color: var(--fg); font-weight: 400; }
 
 /* Themes */
 
@@ -393,6 +807,81 @@ a {
 .theme-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 .themes p { color: var(--fg-dark); }
+
+/* -------------------------------------------------------------------- */
+/* Prose blocks: the Omarchy pitch, the download, the way out            */
+/* -------------------------------------------------------------------- */
+
+.prose { display: grid; gap: var(--space-medium); }
+.prose p { color: var(--fg); }
+.prose strong { color: var(--fg-bright); }
+
+.split-two { display: grid; gap: var(--space-medium); grid-template-columns: 1fr; width: 100%; }
+
+.card {
+  border: 1px solid var(--muted);
+  border-radius: 0.5em;
+  display: grid;
+  gap: var(--space-small);
+  padding: var(--space-medium) 1.2em;
+}
+
+.card--accent { border-color: var(--accent); }
+.card h3 { color: var(--fg-bright); font-size: 100%; font-weight: 700; }
+.card ul { display: grid; gap: 0.4em; }
+.card li { color: var(--fg); padding-left: 1.4em; position: relative; }
+.card li::before { color: var(--accent); content: '>'; left: 0; position: absolute; }
+.card code { color: var(--fg-light); font: inherit; }
+
+.steps { counter-reset: step; display: grid; gap: var(--space-medium); width: 100%; }
+.steps li { counter-increment: step; display: grid; gap: 0.3em; grid-template-columns: 2em 1fr; }
+.steps li::before { color: var(--accent); content: counter(step); font-weight: 700; grid-row: span 2; }
+.steps b { color: var(--fg-bright); }
+.steps span { color: var(--fg-dark); grid-column: 2; }
+.steps code { color: var(--fg-light); font: inherit; white-space: nowrap; }
+
+.reqs { color: var(--fg-dark); display: grid; gap: 0.45em; width: 100%; }
+.reqs b { color: var(--fg); font-weight: 400; }
+
+.code {
+  background: var(--bg-dark);
+  border: 1px solid var(--muted);
+  border-radius: 0.5em;
+  display: grid;
+  gap: var(--space-small);
+  padding: 0.9em 1em;
+  width: 100%;
+}
+
+.code > p { color: var(--fg-dark); }
+
+.code pre {
+  color: var(--fg-light);
+  font: inherit;
+  margin: 0;
+  overflow-wrap: break-word;
+  overflow-x: auto;
+  padding-bottom: 0.2em;
+  white-space: pre-wrap;
+}
+
+.code__row { align-items: center; display: flex; gap: var(--space-medium); }
+.code__row p { color: var(--fg-dark); font-size: 90%; }
+
+.copy {
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 0.35em;
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  font-size: 85%;
+  margin-left: auto;
+  padding: 0.25em 0.7em;
+  white-space: nowrap;
+}
+
+.copy:hover { border-color: var(--accent); color: var(--fg-bright); }
 
 /* -------------------------------------------------------------------- */
 /* Footer                                                                */
@@ -438,6 +927,10 @@ a {
 
 .footer__licence { color: var(--fg-dark); margin-top: 1.5em; text-align: center; }
 
+@media (min-width: 48em) {
+  .split-two { grid-template-columns: 1fr 1fr; }
+}
+
 @media (min-width: 64em) {
   .pre, .header, .nav, .main, .footer { padding-inline: var(--space-xxxx-large); }
   .pre { margin-top: var(--space-xxxx-large); }
@@ -446,14 +939,8 @@ a {
 }
 
 @media (max-width: 40em) {
-  .mock-stats { display: none; }
-  /* At half of a phone screen the bar cannot hold the workspaces and the
-     clock at once, and the clock is the part worth keeping. */
-  .mock-bar { font-size: 70%; gap: 0.8em; overflow: hidden; }
-  .mock-bar .ws { display: none; }
-  .half:hover, .half:focus-visible, .half.selected { flex-basis: 50%; }
-  .half-label strong { font-size: 150%; }
-  .half-label span { font-size: 85%; }
+  .screen { aspect-ratio: 3 / 2; }
+  .rig__caption { font-size: 85%; }
   .footer__buttons { gap: 1.5em; }
 }
 
@@ -467,7 +954,7 @@ a {
 <body>
 
 <div class="notification">
-  <a href="https://github.com/Mathew-Harvey/WinOmarchy">Free, MIT licensed, and it uninstalls as clean as it goes on</a>
+  <a href="https://omarchy.org">Does this machine have to run Windows? If not, install the real Omarchy instead. This page will wait.</a>
 </div>
 
 <div class="pre">
@@ -481,7 +968,7 @@ a {
 
 <nav class="nav" aria-label="Primary">
   <div class="nav__buttons">
-    <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip" aria-label="Download Winmarchy">
+    <a class="button" href="#get" aria-label="Download Winmarchy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.3 1.3 0 0 1 1.3 1.3v10.2l3.1-3.1a1.3 1.3 0 1 1 1.84 1.84l-5.32 5.32a1.3 1.3 0 0 1-1.84 0L5.76 12.24A1.3 1.3 0 1 1 7.6 10.4l3.1 3.1V3.3A1.3 1.3 0 0 1 12 2zM3.6 15.4a1.3 1.3 0 0 1 1.3 1.3v2.1c0 .3.24.5.53.5h13.14c.3 0 .53-.22.53-.5v-2.1a1.3 1.3 0 1 1 2.6 0v2.1a3.1 3.1 0 0 1-3.13 3.1H5.43a3.1 3.1 0 0 1-3.13-3.1v-2.1a1.3 1.3 0 0 1 1.3-1.3z"/></svg>
       <span>Download</span>
     </a>
@@ -514,56 +1001,188 @@ a {
     </a>
   </div>
 
-  <p class="note">Download, extract, double-click <code>install-ui.cmd</code></p>
+  <p class="note">One machine, two desktops, and a way back that always works</p>
 </nav>
 
 <main class="main">
 
-  <div class="stage" id="stage">
-    <button class="half" type="button" aria-label="Windows 11: everything exactly as you left it">
-      <span id="win11-face">
-        <span class="winlogo"><span></span><span></span><span></span><span></span></span>
-      </span>
-      <span class="veil"></span>
-      <span class="half-label">
-        <strong>Windows 11</strong>
-        <span>Everything exactly as you left it</span>
-      </span>
-    </button>
+  <!-- ---------------------------------------------------------------- -->
+  <!-- The rig                                                          -->
+  <!-- ---------------------------------------------------------------- -->
 
-    <span class="divider"></span>
+  <section class="section" aria-labelledby="try">
+    <h2 id="try">Have a go before you download it</h2>
+    <p class="lede">Both halves are live. Same windows, two desktops, one divider you can drag.</p>
 
-    <button class="half selected" type="button" aria-label="Omarchy mode: tiling windows, one palette, the keyboard first">
-      <span id="omarchy-face">
-        <span class="mock-bar">
-          <span class="menu-btn">WM</span>
-          <span class="ws"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="mock-clock" id="mock-clock">Fri 01 Aug 21:34</span>
-          <span class="mock-stats">cpu 4%&nbsp;&nbsp;mem 31%</span>
-        </span>
-        <span class="mock-tiles">
-          <span class="tile focused">
-            <span class="line w60"></span><span class="line w80"></span>
-            <span class="line w40"></span><span class="line prompt"></span>
-          </span>
-          <span class="tile-col">
-            <span class="tile"><span class="line w80"></span><span class="line w60"></span></span>
-            <span class="tile"><span class="line w40"></span><span class="line w60"></span></span>
-          </span>
-        </span>
-      </span>
-      <span class="veil"></span>
-      <span class="half-label">
-        <strong>Omarchy</strong>
-        <span>Tiling windows, one palette, the keyboard first</span>
-      </span>
-    </button>
-  </div>
+    <div class="rig">
+      <div class="rig__wrap">
+        <div class="rig__caption">
+          <span><b>Windows 11</b> everything exactly as you left it</span>
+          <span class="right"><b>Omarchy</b> tiling, one palette, the keyboard first</span>
+        </div>
 
-  <div class="themes">
-    <ul id="theme-grid" aria-label="Themes"></ul>
-    <p>Eight themes ship. This page is wearing them.</p>
-  </div>
+        <div class="screen" id="screen" tabindex="0" role="application"
+             aria-label="A miniature Windows 11 desktop and a miniature Omarchy desktop, split by a divider you can drag"
+             aria-describedby="rig-hint">
+          <div class="layer layer--win" id="layer-win"></div>
+          <div class="layer layer--oma" id="layer-oma"></div>
+          <span class="seam" aria-hidden="true"></span>
+          <button class="grip" id="grip" type="button" role="slider"
+                  aria-label="Drag to reveal Windows 11 or Omarchy"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.4 4 12l6.6 6.6 1.7-1.7L7.4 12l4.9-4.9zm2.8 0-1.7 1.7 4.9 4.9-4.9 4.9 1.7 1.7L20 12z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chips" id="chips"></div>
+
+      <p class="rig__hint" id="rig-hint">Drag the divider. Open the Start menu, drag a window by its title bar, click a tile.
+      <b id="arm-hint">Click the screen once and the keyboard works too.</b></p>
+    </div>
+
+    <div class="themes">
+      <ul id="theme-grid" aria-label="Themes"></ul>
+      <p>Eight themes ship. This page and that desktop are both wearing them.</p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- -->
+  <!-- Go and run the real thing                                        -->
+  <!-- ---------------------------------------------------------------- -->
+
+  <section class="section" aria-labelledby="real">
+    <h2 id="real">Read this before you download anything</h2>
+
+    <div class="section__body prose">
+      <p>
+        <strong>Go and install the real Omarchy.</strong> Arch, Hyprland, and one set of
+        opinions held firmly enough that you never have to have the argument yourself. It
+        boots straight into the desktop this page is doing an impression of. It is free, it
+        is better, and it never has to negotiate with a compositor that was not asked.
+      </p>
+      <p>
+        Winmarchy exists for one honest reason: some machines have to stay on Windows.
+        Anti-cheat that reads Proton as a confession. A wheelbase whose only driver is an
+        .exe from 2019. Fusion 360. A work laptop with a policy bolted to it. If that is
+        your machine, welcome, the tiling is over here.
+      </p>
+      <p>
+        If it is not, close this tab. We will still be here on the day your sim rig refuses
+        to boot anything else.
+      </p>
+
+      <div class="split-two">
+        <div class="card card--accent">
+          <h3>Run actual Omarchy if</h3>
+          <ul>
+            <li>the machine is yours to reinstall</li>
+            <li>your games already run on Linux</li>
+            <li>you want the thing, not the costume</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Run Winmarchy if</h3>
+          <ul>
+            <li>anti-cheat, drivers or one stubborn .exe pick the OS for you</li>
+            <li>the rig is for flying, driving or shooting things</li>
+            <li>you want the feel without reinstalling anything</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="nav__buttons">
+        <a class="button" href="https://omarchy.org">
+          <span>Go to omarchy.org</span>
+        </a>
+        <a class="button button--ghost" href="https://learn.omacom.io/2/the-omarchy-manual">
+          <span>The Omarchy manual</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- -->
+  <!-- Download                                                         -->
+  <!-- ---------------------------------------------------------------- -->
+
+  <section class="section" id="get" aria-labelledby="get-h">
+    <h2 id="get-h">Still here? Take it</h2>
+    <p class="lede">Free, MIT licensed, and it uninstalls as clean as it goes on.</p>
+
+    <div class="section__body prose">
+      <ol class="steps">
+        <li>
+          <b>Get the ZIP</b>
+          <span>The button below, or clone the repository if you would rather.</span>
+        </li>
+        <li>
+          <b>Extract it anywhere</b>
+          <span>Downloads is fine. Nothing has to live in a special place.</span>
+        </li>
+        <li>
+          <b>Double-click <code>install-ui.cmd</code></b>
+          <span>Seven screens. It shows you every change before it makes one, and it backs up
+          everything it is about to touch first. Windows will ask whether you trust a file
+          off the internet, which is the correct question to ask; the answer is sitting in
+          the repository.</span>
+        </li>
+      </ol>
+
+      <div class="nav__buttons">
+        <a class="button" href="https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip" aria-label="Download the ZIP">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.3 1.3 0 0 1 1.3 1.3v10.2l3.1-3.1a1.3 1.3 0 1 1 1.84 1.84l-5.32 5.32a1.3 1.3 0 0 1-1.84 0L5.76 12.24A1.3 1.3 0 1 1 7.6 10.4l3.1 3.1V3.3A1.3 1.3 0 0 1 12 2zM3.6 15.4a1.3 1.3 0 0 1 1.3 1.3v2.1c0 .3.24.5.53.5h13.14c.3 0 .53-.22.53-.5v-2.1a1.3 1.3 0 1 1 2.6 0v2.1a3.1 3.1 0 0 1-3.13 3.1H5.43a3.1 3.1 0 0 1-3.13-3.1v-2.1a1.3 1.3 0 0 1 1.3-1.3z"/></svg>
+          <span>Download the ZIP</span>
+        </a>
+        <a class="button button--ghost" href="https://github.com/Mathew-Harvey/WinOmarchy">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 0c8.84 0 16 7.16 16 16-.0009 3.3524-1.053 6.6201-3.0083 9.3432-1.9553 2.7232-4.7154 4.7645-7.8917 5.8368-.8.16-1.1-.34-1.1-.76 0-.54.02-2.26.02-4.4 0-1.5-.5-2.46-1.08-2.96 3.56-.4 7.3-1.76 7.3-7.9 0-1.76-.62-3.18-1.64-4.3.16-.4.72-2.04-.16-4.24 0 0-1.34-.44-4.4 1.64-1.28-.36-2.64-.54-4-.54s-2.72.18-4 .54c-3.06-2.06-4.4-1.64-4.4-1.64-.88 2.2-.32 3.84-.16 4.24-1.02 1.12-1.64 2.56-1.64 4.3 0 6.12 3.72 7.5 7.28 7.9-.46.4-.88 1.1-1.02 2.14-.92.42-3.22 1.1-4.66-1.32-.3-.48-1.2-1.66-2.46-1.64-1.34.02-.54.76.02 1.06.68.38 1.46 1.8 1.64 2.26.32.9 1.36 2.62 5.38 1.88 0 1.34.02 2.6.02 2.98 0 .42-.3.9-1.1.76-3.18672-1.0607-5.95853-3.098-7.92222-5.8227-1.96369-2.7248-3.01954-5.9987-3.01778-9.3573 0-8.84 7.16-16 16-16z"/></svg>
+          <span>Or clone it</span>
+        </a>
+      </div>
+
+      <div class="code">
+        <p>Rather do it from a terminal? This fetches it, unpacks it and opens the folder.</p>
+        <pre id="snippet">$ProgressPreference = 'SilentlyContinue'
+$zip = "$env:TEMP\winmarchy.zip"
+iwr https://github.com/Mathew-Harvey/WinOmarchy/archive/refs/heads/main.zip -OutFile $zip
+Expand-Archive $zip "$env:USERPROFILE\winmarchy" -Force
+explorer "$env:USERPROFILE\winmarchy\WinOmarchy-main"</pre>
+        <div class="code__row">
+          <p>Stock Windows PowerShell 5.1. No admin rights needed.</p>
+          <button class="copy" type="button" id="copy-btn" data-copy="snippet">Copy</button>
+        </div>
+      </div>
+
+      <div class="reqs">
+        <p><b>Windows 11</b>, build 22000 or later. Windows 10 is out of scope.</p>
+        <p><b>winget</b>, which every current Windows 11 already has.</p>
+        <p><b>The .NET 8 SDK</b>, and only if you want the login chooser. Without it everything
+        else still works, and you swap from the Start menu, the tray icon or any shell.</p>
+        <p>Winmarchy writes into your own profile and your own registry hive, so it needs no
+        administrator rights. A few of the apps it fetches are machine-wide packages, and
+        Windows raises its own prompt for each of those.</p>
+      </div>
+
+      <div class="card">
+        <h3>Four ways back to a normal desktop</h3>
+        <ul>
+          <li><code>lwin+shift+x</code>, at any moment, from anywhere</li>
+          <li>Restore Windows 11 (repair), in the Start menu</li>
+          <li><code>winmarchy mode win11 -Repair</code> from any shell</li>
+          <li><code>uninstall.ps1</code>, which works even when an install half-failed</li>
+        </ul>
+      </div>
+
+      <p class="note note--left">
+        Every mutating step writes its undo before it acts, and every entry point replays an
+        unfinished swap before it does anything else. Recoverability beats beauty is the whole
+        design. The <a href="https://github.com/Mathew-Harvey/WinOmarchy/blob/main/docs/recovery.md">recovery
+        notes</a> cover the by-hand worst case, and the
+        <a href="https://github.com/Mathew-Harvey/WinOmarchy#honest-limitations">honest limitations</a>
+        say plainly what Windows will not let anybody do from user space.
+      </p>
+    </div>
+  </section>
 
 </main>
 
@@ -592,8 +1211,11 @@ a {
 (function () {
   'use strict';
 
-  /* The eight palettes, copied verbatim from themes/*.json in the
-     WinOmarchy repository so the page and the installer never drift. */
+  /* ------------------------------------------------------------------ */
+  /* The eight palettes, copied verbatim from themes/*.json in the       */
+  /* WinOmarchy repository so the page and the installer never drift.    */
+  /* ------------------------------------------------------------------ */
+
   var THEMES = [
     { name: 'tokyo-night', label: 'Tokyo Night', mode: 'dark', c: {
       accent: '#7aa2f7', selection: '#292e42', muted: '#414868',
@@ -654,9 +1276,11 @@ a {
   var root = document.documentElement;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   var STORE = 'winmarchy-theme';
+  var themeIndex = 0;
+  var booted = false;
 
   function applyTheme(theme) {
-    var key;
+    var key, i;
     for (key in theme.c) {
       if (Object.prototype.hasOwnProperty.call(theme.c, key) && VAR_FOR[key]) {
         root.style.setProperty(VAR_FOR[key], theme.c[key]);
@@ -667,12 +1291,15 @@ a {
     if (themeMeta) { themeMeta.setAttribute('content', theme.c.bg); }
 
     var buttons = document.querySelectorAll('.theme-btn');
-    var i;
     for (i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme') === theme.name ? 'true' : 'false');
     }
+    for (i = 0; i < THEMES.length; i++) {
+      if (THEMES[i].name === theme.name) { themeIndex = i; }
+    }
 
     try { window.localStorage.setItem(STORE, theme.name); } catch (e) { /* private mode */ }
+    if (booted) { render(); }
   }
 
   var grid = document.getElementById('theme-grid');
@@ -697,36 +1324,732 @@ a {
     });
   }
 
-  var saved = null;
-  try { saved = window.localStorage.getItem(STORE); } catch (e) { /* private mode */ }
-  var start = THEMES[0];
-  THEMES.forEach(function (t) { if (t.name === saved) { start = t; } });
-  applyTheme(start);
+  /* ------------------------------------------------------------------ */
+  /* Icons                                                              */
+  /* ------------------------------------------------------------------ */
 
-  /* The chooser mock: click a side and it selects, like the real one. */
-  var halves = document.querySelectorAll('.half');
-  var h;
-  for (h = 0; h < halves.length; h++) {
-    halves[h].addEventListener('click', function () {
-      var i;
-      for (i = 0; i < halves.length; i++) { halves[i].classList.remove('selected'); }
-      this.classList.add('selected');
-    });
+  function stroke(inner) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
   }
 
-  /* A real clock in the mock bar, in the format the bar itself uses. */
-  var clock = document.getElementById('mock-clock');
-  function tick() {
-    if (!clock) { return; }
+  var ICON = {
+    term: stroke('<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M6.5 9.5 9.5 12l-3 2.5"/><path d="M12.5 15h5"/>'),
+    code: stroke('<path d="M9 6.5 4 12l5 5.5"/><path d="M15 6.5 20 12l-5 5.5"/>'),
+    files: stroke('<path d="M3 7a2 2 0 0 1 2-2h3.6l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    game: stroke('<path d="M2.5 12.5 21.5 4l-6 16-3.2-6.4z"/>'),
+    arch: stroke('<path d="M12 3 21 20H3z"/><path d="M8.5 16h7"/>'),
+    win: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5.3 10.6 4.3v7.2H3zM11.9 4.1 21 3v8.5h-9.1zM3 12.8h7.6V20L3 18.9zM11.9 12.8H21V21l-9.1-1.2z"/></svg>',
+    search: stroke('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/>'),
+    menu: stroke('<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>'),
+    vol: stroke('<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/>'),
+    power: stroke('<path d="M12 3.5v8"/><path d="M17.5 6.5a7.5 7.5 0 1 1-11 0"/>'),
+    wifi: stroke('<path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M6 12.5a9 9 0 0 1 12 0"/><path d="M9.4 16.1a4.2 4.2 0 0 1 5.2 0"/><path d="M12 19.4h.01"/>'),
+    battery: stroke('<rect x="2.5" y="7.5" width="17" height="9" rx="2"/><path d="M21.5 11v2"/>'),
+    bin: stroke('<path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.2h5v2.3"/><path d="M6.5 6.5 7.6 20h8.8l1.1-13.5"/>'),
+    min: stroke('<path d="M4.5 12h15"/>'),
+    max: stroke('<rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/>'),
+    x: stroke('<path d="M5.5 5.5 18.5 18.5"/><path d="M18.5 5.5 5.5 18.5"/>')
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* The two desktops                                                   */
+  /* ------------------------------------------------------------------ */
+
+  /* geo is where the window floats on the Windows side, as a percentage
+     of the desktop area above the taskbar. */
+  var APPS = {
+    term:  { name: 'Alacritty',  title: 'Alacritty',              icon: 'term',  body: 'term',  geo: [6, 34, 54, 52] },
+    code:  { name: 'Cursor',     title: 'Cursor',                 icon: 'code',  body: 'code',  geo: [8, 6, 50, 48] },
+    files: { name: 'Files',      title: 'File Explorer',          icon: 'files', body: 'files', geo: [18, 20, 46, 42] },
+    game:  { name: 'Flight Sim', title: 'Flight Sim',             icon: 'game',  body: 'game',  geo: [26, 12, 58, 58] },
+    real:  { name: 'Omarchy',    title: 'Wrong operating system', icon: 'arch',  body: 'real',  geo: [14, 26, 50, 40] }
+  };
+
+  var PINNED = ['term', 'code', 'files', 'game'];
+
+  var KEYMAP = [
+    ['lwin+enter', 'terminal'],
+    ['lwin+space', 'launcher'],
+    ['lwin+1 to 9', 'workspace'],
+    ['lwin+arrows', 'focus'],
+    ['lwin+shift+arrows', 'move the window'],
+    ['lwin+w', 'close'],
+    ['lwin+f', 'fullscreen'],
+    ['lwin+escape', 'system menu'],
+    ['lwin+k', 'this list'],
+    ['lwin+ctrl+space', 'next theme'],
+    ['lwin+shift+x', 'back to Windows 11']
+  ];
+
+  var state = {
+    wins: [], seq: 1, focus: null, ws: 1, stack: [], full: null,
+    start: false, launcher: false, query: '', sel: 0, menu: false, keys: false,
+    cpu: 4, ram: 31
+  };
+
+  var screenEl = document.getElementById('screen');
+  var layerWin = document.getElementById('layer-win');
+  var layerOma = document.getElementById('layer-oma');
+  var grip = document.getElementById('grip');
+  var split = 50;
+
+  function byId(id) {
+    var i;
+    for (i = 0; i < state.wins.length; i++) { if (state.wins[i].id === id) { return state.wins[i]; } }
+    return null;
+  }
+
+  function onWorkspace() {
+    return state.wins.filter(function (w) { return w.ws === state.ws && !w.min; });
+  }
+
+  function raise(id) {
+    state.stack = state.stack.filter(function (x) { return x !== id; });
+    state.stack.push(id);
+  }
+
+  function open(app) {
+    var geo = APPS[app].geo;
+    var seen = state.wins.filter(function (w) { return w.app === app; }).length;
+    var drift = Math.min(seen, 3) * 3;
+    var w = {
+      id: state.seq++, app: app, ws: state.ws, max: false, min: false,
+      x: geo[0] + drift, y: geo[1] + drift, w: geo[2], h: geo[3]
+    };
+    state.wins.push(w);
+    raise(w.id);
+    state.focus = w.id;
+    state.full = null;
+    return w;
+  }
+
+  function close(id) {
+    state.wins = state.wins.filter(function (w) { return w.id !== id; });
+    state.stack = state.stack.filter(function (x) { return x !== id; });
+    if (state.full === id) { state.full = null; }
+    if (state.focus === id) {
+      var rest = onWorkspace();
+      state.focus = rest.length ? rest[rest.length - 1].id : null;
+    }
+  }
+
+  function focusWin(id) {
+    var w = byId(id);
+    if (!w) { return; }
+    w.min = false;
+    state.focus = id;
+    state.ws = w.ws;
+    raise(id);
+  }
+
+  /* ---------------------- what is inside a window ------------------- */
+
+  function bars(widths) {
+    return widths.map(function (c) { return '<span class="ln ' + c + '"></span>'; }).join('');
+  }
+
+  function body(app) {
+    var kind = APPS[app].body;
+    if (kind === 'term') {
+      return '<div class="body body--term">' +
+        '<div><span class="p">~</span> winmarchy theme set ' + THEMES[themeIndex].name + '</div>' +
+        '<div class="dim">recoloured the bar, the borders, Alacritty, Terminal and Cursor</div>' +
+        '<div><span class="p">~</span> <span class="cur"></span></div>' +
+        '</div>';
+    }
+    if (kind === 'code') {
+      return '<div class="body body--code">' +
+        '<div><span class="kw">function</span> <span class="fn">swap</span>() {</div>' +
+        '<div>&nbsp;&nbsp;mode.set(<span class="str">\'omarchy\'</span>)</div>' +
+        '<div>}</div>' + bars(['w70', 'w40']) +
+        '</div>';
+    }
+    if (kind === 'files') {
+      return '<div class="body body--files">' +
+        ['Downloads', 'Sim rigs', 'Screenshots'].map(function (n) {
+          return '<div class="row">' + ICON.files + '<span>' + n + '</span></div>';
+        }).join('') + bars(['w55']) +
+        '</div>';
+    }
+    if (kind === 'game') {
+      return '<div class="body body--game">' +
+        '<div class="hud">ALT 34000&nbsp;&nbsp;IAS 280</div>' + ICON.game +
+        '<div class="hud">the reason this repository exists</div>' +
+        '</div>';
+    }
+    return '<div class="body body--real">' +
+      '<p><b>This is Windows.</b></p>' +
+      '<p>The real one lives at <a href="https://omarchy.org" tabindex="-1">omarchy.org</a> ' +
+      'and it will not need any of this.</p>' +
+      '</div>';
+  }
+
+  /* ---------------------- the Windows half -------------------------- */
+
+  function clockParts() {
     var now = new Date();
     var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     function pad(n) { return n < 10 ? '0' + n : String(n); }
-    clock.textContent = days[now.getDay()] + ' ' + pad(now.getDate()) + ' ' +
-      months[now.getMonth()] + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    return {
+      bar: days[now.getDay()] + ' ' + pad(now.getDate()) + ' ' + months[now.getMonth()] +
+        ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      time: pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      date: pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear()
+    };
   }
-  tick();
-  window.setInterval(tick, 20000);
+
+  function renderWin() {
+    var h = '<div class="win-desk" data-act="desk">';
+
+    h += '<div class="dicons">' +
+      '<span class="dicon">' + ICON.bin + '<span>Recycle Bin</span></span>' +
+      '<span class="dicon">' + ICON.files + '<span>This PC</span></span>' +
+      '</div>';
+
+    h += '<div class="win-area">';
+    state.stack.forEach(function (id) {
+      var w = byId(id);
+      if (!w || w.min) { return; }
+      var app = APPS[w.app];
+      var box = w.max ? { x: 0, y: 0, w: 100, h: 100 } : w;
+      h += '<div class="w' + (state.focus === id ? ' is-focus' : '') + '" data-win="' + id + '"' +
+        ' style="left:' + box.x + '%;top:' + box.y + '%;width:' + box.w + '%;height:' + box.h + '%">' +
+        '<div class="w-bar" data-drag="' + id + '">' + ICON[app.icon] +
+        '<span class="w-name">' + app.title + '</span><span class="w-cap">' +
+        '<button type="button" data-act="min" data-arg="' + id + '" aria-label="Minimise">' + ICON.min + '</button>' +
+        '<button type="button" data-act="max" data-arg="' + id + '" aria-label="Maximise">' + ICON.max + '</button>' +
+        '<button class="x" type="button" data-act="close" data-arg="' + id + '" aria-label="Close">' + ICON.x + '</button>' +
+        '</span></div>' + body(w.app) + '</div>';
+    });
+    h += '</div>';
+
+    var c = clockParts();
+    h += '<div class="tbar"><div class="tbar-mid">' +
+      '<button class="tbtn' + (state.start ? ' active' : '') + '" type="button" data-act="start" aria-label="Start">' + ICON.win + '</button>' +
+      '<button class="tbtn" type="button" data-act="start" aria-label="Search">' + ICON.search + '</button>';
+    PINNED.forEach(function (a) {
+      var opened = state.wins.filter(function (w) { return w.app === a; });
+      var lit = opened.some(function (w) { return w.id === state.focus && !w.min; });
+      h += '<button class="tbtn' + (opened.length ? ' on' : '') + (lit ? ' is-focus' : '') +
+        '" type="button" data-act="task" data-arg="' + a + '" aria-label="' + APPS[a].name + '">' +
+        ICON[APPS[a].icon] + '</button>';
+    });
+    h += '</div><div class="tray">' + ICON.wifi + ICON.vol + ICON.battery +
+      '<span class="tray-clock" id="tray-clock">' + c.time + '<br>' + c.date + '</span></div></div>';
+
+    if (state.start) {
+      h += '<div class="start">' +
+        '<div class="start-search">' + ICON.search + '<span>Search for apps, settings and documents</span></div>' +
+        '<p class="start-head">Pinned</p><div class="start-grid">';
+      PINNED.forEach(function (a) {
+        h += '<button class="start-app" type="button" data-act="open" data-arg="' + a + '">' +
+          ICON[APPS[a].icon] + '<span>' + APPS[a].name + '</span></button>';
+      });
+      h += '<button class="start-app" type="button" data-act="to-oma">' + ICON.menu + '<span><b>Winmarchy</b></span></button>' +
+        '<button class="start-app" type="button" data-act="open" data-arg="real">' + ICON.arch + '<span>Omarchy</span></button>' +
+        '</div></div>';
+    }
+
+    return h + '</div>';
+  }
+
+  /* ---------------------- the Omarchy half -------------------------- */
+
+  function tile(w, isWide) {
+    return '<div class="tile' + (isWide ? ' wide' : '') + (state.focus === w.id ? ' on' : '') + '"' +
+      ' role="button" tabindex="-1" data-act="focus" data-arg="' + w.id + '"' +
+      ' aria-label="' + APPS[w.app].title + '">' + body(w.app) + '</div>';
+  }
+
+  function launcherHits() {
+    var q = state.query.toLowerCase();
+    return Object.keys(APPS).filter(function (a) {
+      return !q || APPS[a].name.toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function renderOma() {
+    var c = clockParts();
+    var focused = byId(state.focus);
+    var h = '<div class="oma-desk">';
+    var n, has;
+
+    h += '<div class="oma-bar"><div class="bar-l">' +
+      '<button class="menu-btn" type="button" data-act="omenu" aria-label="System menu">' + ICON.menu + '</button>';
+    for (n = 1; n <= 5; n++) {
+      has = state.wins.some(function (w) { return w.ws === n && !w.min; });
+      h += '<button class="ws-btn' + (has ? ' has' : '') + (state.ws === n ? ' on' : '') +
+        (n > 3 ? ' hi' : '') + '" type="button" data-act="ws" data-arg="' + n +
+        '" aria-label="Workspace ' + n + '">' + n + '</button>';
+    }
+    h += '<span class="bar-title">' +
+      (focused && focused.ws === state.ws && !focused.min ? APPS[focused.app].title : '') +
+      '</span></div><div class="bar-c" id="bar-clock">' + c.bar + '</div>' +
+      '<div class="bar-r"><span class="stat" id="bar-cpu">CPU ' + state.cpu + '%</span>' +
+      '<span class="stat" id="bar-ram">RAM ' + state.ram + '%</span>' + ICON.vol + ICON.power +
+      '</div></div>';
+
+    var list = onWorkspace();
+    var full = state.full ? byId(state.full) : null;
+    if (full && full.ws === state.ws && !full.min) { list = [full]; }
+
+    h += '<div class="oma-tiles">';
+    if (!list.length) {
+      h += '<div class="oma-empty">workspace ' + state.ws + ' is empty.<br>' +
+        'press Enter for a terminal, or Space for the launcher.</div>';
+    } else {
+      h += tile(list[0], list.length > 1);
+      if (list.length > 1) {
+        h += '<div class="tile-col">' + list.slice(1).map(function (w) { return tile(w, false); }).join('') + '</div>';
+      }
+    }
+    h += '</div>';
+
+    if (state.launcher) {
+      var hits = launcherHits();
+      h += '<div class="overlay"><span class="overlay-veil" data-act="dismiss"></span><div class="launch">' +
+        '<div class="launch-in">' +
+        (state.query ? escapeText(state.query) : '<span class="ph">Search everything</span>') +
+        '<span class="launch-cur"></span></div>';
+      hits.forEach(function (a, i) {
+        h += '<button class="launch-row' + (i === state.sel ? ' on' : '') + '" type="button" ' +
+          'data-act="open" data-arg="' + a + '">' + ICON[APPS[a].icon] + '<span>' + APPS[a].name +
+          '</span><span class="sub">' + (a === 'real' ? 'not on this machine' : 'app') + '</span></button>';
+      });
+      if (!hits.length) {
+        h += '<div class="launch-note">nothing matches. Everything is indexing your disk, honest.</div>';
+      }
+      h += '</div></div>';
+    }
+
+    if (state.menu) {
+      h += '<div class="overlay"><span class="overlay-veil" data-act="dismiss"></span><div class="omenu">' +
+        '<button type="button" data-act="theme-next">Theme</button>' +
+        '<button type="button" data-act="keys">Keybindings</button>' +
+        '<button type="button" data-act="open" data-arg="term">Terminal</button>' +
+        '<button type="button" data-act="open" data-arg="files">Files</button>' +
+        '<hr><button type="button" data-act="to-win">Windows 11 mode</button>' +
+        '</div></div>';
+    }
+
+    if (state.keys) {
+      h += '<div class="overlay"><span class="overlay-veil" data-act="dismiss"></span><div class="keys-card">' +
+        '<h3>Winmarchy keybindings</h3><dl>' +
+        KEYMAP.map(function (k) { return '<dt>' + k[0] + '</dt><dd>' + k[1] + '</dd>'; }).join('') +
+        '</dl><p class="foot">On a real install this list is read live from the GlazeWM config. ' +
+        'Windows keeps the Super key for itself in a browser, so in here press the bare key: ' +
+        'enter, space, 1 to 9, the arrows, w, f, k, x, and t for the next theme.</p></div></div>';
+    }
+
+    return h + '</div>';
+  }
+
+  function escapeText(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function render() {
+    if (!layerWin) { return; }
+    layerWin.innerHTML = renderWin();
+    layerOma.innerHTML = renderOma();
+    /* The screen is one tab stop. Everything inside it is reachable by
+       mouse, by the keys, or by the chips underneath. */
+    var inner = screenEl.querySelectorAll('.layer button, .layer a, .layer [tabindex]');
+    var i;
+    for (i = 0; i < inner.length; i++) { inner[i].setAttribute('tabindex', '-1'); }
+  }
+
+  /* ---------------------- the divider ------------------------------- */
+
+  function setSplit(value) {
+    split = Math.max(0, Math.min(100, value));
+    screenEl.style.setProperty('--split', split + '%');
+    grip.setAttribute('aria-valuenow', String(Math.round(split)));
+  }
+
+  var tween = null;
+
+  function slideTo(target) {
+    if (tween) { window.cancelAnimationFrame(tween); tween = null; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSplit(target);
+      return;
+    }
+    var from = split;
+    var begun = null;
+    function step(ts) {
+      if (begun === null) { begun = ts; }
+      var t = Math.min(1, (ts - begun) / 420);
+      setSplit(from + (target - from) * (1 - Math.pow(1 - t, 3)));
+      tween = t < 1 ? window.requestAnimationFrame(step) : null;
+    }
+    tween = window.requestAnimationFrame(step);
+  }
+
+  grip.addEventListener('pointerdown', function (e) {
+    /* preventDefault stops the drag selecting text, and with it the focus
+       that mousedown would otherwise hand the grip, so take focus by hand. */
+    e.preventDefault();
+    e.stopPropagation();
+    try { grip.focus({ preventScroll: true }); } catch (err) { grip.focus(); }
+    grip.setPointerCapture(e.pointerId);
+    grip.setAttribute('data-dragging', '1');
+  });
+
+  grip.addEventListener('pointermove', function (e) {
+    if (grip.getAttribute('data-dragging') !== '1') { return; }
+    var box = screenEl.getBoundingClientRect();
+    setSplit(((e.clientX - box.left) / box.width) * 100);
+  });
+
+  function endGrip(e) {
+    if (grip.getAttribute('data-dragging') !== '1') { return; }
+    grip.setAttribute('data-dragging', '0');
+    if (grip.hasPointerCapture && grip.hasPointerCapture(e.pointerId)) { grip.releasePointerCapture(e.pointerId); }
+  }
+
+  grip.addEventListener('pointerup', endGrip);
+  grip.addEventListener('pointercancel', endGrip);
+  grip.addEventListener('dblclick', function () { slideTo(50); });
+
+  grip.addEventListener('keydown', function (e) {
+    var step = e.shiftKey ? 10 : 4;
+    var used = true;
+    if (e.key === 'ArrowLeft') { setSplit(split - step); }
+    else if (e.key === 'ArrowRight') { setSplit(split + step); }
+    else if (e.key === 'Home') { setSplit(0); }
+    else if (e.key === 'End') { setSplit(100); }
+    else { used = false; }
+    if (used) { e.preventDefault(); e.stopPropagation(); }
+  });
+
+  /* ---------------------- dragging a window ------------------------- */
+
+  var drag = null;
+
+  screenEl.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest) { return; }
+    if (typeof e.button === 'number' && e.button !== 0) { return; }
+    if (e.target.closest('a')) { return; }
+
+    var winEl = e.target.closest('[data-win]');
+    if (!winEl) { return; }
+
+    var id = parseInt(winEl.getAttribute('data-win'), 10);
+    var inCap = !!e.target.closest('.w-cap');
+    var onBar = !!e.target.closest('[data-drag]');
+
+    /* A caption button is about to be clicked. Leave the DOM alone so the
+       click still lands on the element it started on. */
+    if (inCap) { return; }
+
+    if (state.focus !== id || state.stack[state.stack.length - 1] !== id) {
+      focusWin(id);
+      render();
+    }
+    if (!onBar) { return; }
+
+    var el = layerWin.querySelector('[data-win="' + id + '"]');
+    var areaEl = layerWin.querySelector('.win-area');
+    if (!el || !areaEl) { return; }
+    var area = areaEl.getBoundingClientRect();
+    var box = el.getBoundingClientRect();
+    drag = {
+      id: id, el: el, area: area,
+      dx: e.clientX - box.left,
+      dy: e.clientY - box.top,
+      wPct: (box.width / area.width) * 100,
+      hPct: (box.height / area.height) * 100
+    };
+    screenEl.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  screenEl.addEventListener('pointermove', function (e) {
+    if (!drag) { return; }
+    var x = ((e.clientX - drag.dx - drag.area.left) / drag.area.width) * 100;
+    var y = ((e.clientY - drag.dy - drag.area.top) / drag.area.height) * 100;
+    x = Math.max(-drag.wPct * 0.5, Math.min(100 - drag.wPct * 0.5, x));
+    y = Math.max(0, Math.min(100 - drag.hPct * 0.35, y));
+    drag.el.style.left = x + '%';
+    drag.el.style.top = y + '%';
+  });
+
+  function endDrag(e) {
+    if (!drag) { return; }
+    var w = byId(drag.id);
+    if (w) {
+      w.x = parseFloat(drag.el.style.left);
+      w.y = parseFloat(drag.el.style.top);
+      w.max = false;
+    }
+    drag = null;
+    if (e && screenEl.hasPointerCapture && screenEl.hasPointerCapture(e.pointerId)) {
+      screenEl.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  screenEl.addEventListener('pointerup', endDrag);
+  screenEl.addEventListener('pointercancel', endDrag);
+
+  /* ---------------------- clicks ------------------------------------ */
+
+  function arm() {
+    try { screenEl.focus({ preventScroll: true }); } catch (e) { screenEl.focus(); }
+  }
+
+  function act(name, arg) {
+    var target;
+    if (name === 'start') { state.start = !state.start; }
+    else if (name === 'desk') { state.start = false; }
+    else if (name === 'dismiss') { state.launcher = false; state.menu = false; state.keys = false; }
+    else if (name === 'open') {
+      open(arg);
+      state.start = false; state.launcher = false; state.menu = false;
+      state.query = ''; state.sel = 0;
+    }
+    else if (name === 'close') { close(parseInt(arg, 10)); }
+    else if (name === 'min') { target = byId(parseInt(arg, 10)); if (target) { target.min = true; } }
+    else if (name === 'max') { target = byId(parseInt(arg, 10)); if (target) { target.max = !target.max; } }
+    else if (name === 'focus') { focusWin(parseInt(arg, 10)); }
+    else if (name === 'ws') {
+      state.ws = parseInt(arg, 10);
+      var here = onWorkspace();
+      state.focus = here.length ? here[here.length - 1].id : null;
+    }
+    else if (name === 'omenu') { state.menu = !state.menu; state.keys = false; }
+    else if (name === 'keys') { state.keys = !state.keys; state.menu = false; }
+    else if (name === 'theme-next') { state.menu = false; applyTheme(THEMES[(themeIndex + 1) % THEMES.length]); return; }
+    else if (name === 'to-win') { state.menu = false; state.start = false; slideTo(100); }
+    else if (name === 'to-oma') { state.menu = false; state.start = false; slideTo(0); }
+    else if (name === 'launcher') { state.launcher = !state.launcher; state.query = ''; state.sel = 0; }
+    else if (name === 'full') { state.full = state.full ? null : state.focus; }
+    else if (name === 'task') {
+      var opened = state.wins.filter(function (w) { return w.app === arg; });
+      if (!opened.length) { open(arg); }
+      else {
+        var live = opened.filter(function (w) { return !w.min; });
+        if (live.length && live.some(function (w) { return w.id === state.focus; })) {
+          live[live.length - 1].min = true;
+        } else {
+          focusWin(opened[opened.length - 1].id);
+        }
+      }
+      state.start = false;
+    }
+    render();
+  }
+
+  screenEl.addEventListener('click', function (e) {
+    if (!e.target.closest) { return; }
+    if (e.target.closest('a')) { return; }
+    if (e.target.closest('.grip')) { return; }
+    var hit = e.target.closest('[data-act]');
+    if (!hit) { return; }
+    act(hit.getAttribute('data-act'), hit.getAttribute('data-arg'));
+    arm();
+  });
+
+  /* ---------------------- keyboard ---------------------------------- */
+
+  var armHint = document.getElementById('arm-hint');
+  var HINT_COLD = 'Click the screen once and the keyboard works too.';
+  var HINT_LIVE = 'Keyboard is live: Enter, Space, 1 to 9, arrows, w, f, k, t, x. Escape lets go.';
+
+  function setArmed(on) {
+    screenEl.classList.toggle('armed', on);
+    if (armHint) { armHint.textContent = on ? HINT_LIVE : HINT_COLD; }
+  }
+
+  /* The grip is inside the screen and takes focus of its own, so it arms
+     the keyboard too. Its arrow keys move the divider; everything else it
+     lets through to the desktop below. */
+  [screenEl, grip].forEach(function (el) {
+    el.addEventListener('focus', function () { setArmed(true); });
+    el.addEventListener('blur', function () {
+      window.setTimeout(function () {
+        if (!screenEl.contains(document.activeElement) && document.activeElement !== screenEl) { setArmed(false); }
+      }, 0);
+    });
+  });
+
+  function moveFocus(dir) {
+    var list = onWorkspace();
+    if (list.length < 2) { return; }
+    var at = 0, i;
+    for (i = 0; i < list.length; i++) { if (list[i].id === state.focus) { at = i; } }
+    state.focus = list[(at + dir + list.length) % list.length].id;
+    raise(state.focus);
+  }
+
+  function moveWindow(dir) {
+    var list = onWorkspace();
+    if (list.length < 2) { return; }
+    var at = -1, i;
+    for (i = 0; i < list.length; i++) { if (list[i].id === state.focus) { at = i; } }
+    if (at < 0) { return; }
+    var to = at + dir;
+    if (to < 0 || to >= list.length) { return; }
+    var a = state.wins.indexOf(list[at]);
+    var b = state.wins.indexOf(list[to]);
+    var keep = state.wins[a];
+    state.wins[a] = state.wins[b];
+    state.wins[b] = keep;
+  }
+
+  screenEl.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var key = e.key;
+
+    if (state.launcher) {
+      var hits = launcherHits();
+      if (key === 'Escape') { state.launcher = false; state.query = ''; }
+      else if (key === 'Backspace') { state.query = state.query.slice(0, -1); state.sel = 0; }
+      else if (key === 'Enter') {
+        if (hits.length) { open(hits[Math.min(state.sel, hits.length - 1)]); }
+        state.launcher = false; state.query = ''; state.sel = 0;
+      }
+      else if (key === 'ArrowDown') { state.sel = Math.min(state.sel + 1, Math.max(hits.length - 1, 0)); }
+      else if (key === 'ArrowUp') { state.sel = Math.max(state.sel - 1, 0); }
+      else if (key.length === 1) { state.query += key; state.sel = 0; }
+      else { return; }
+      e.preventDefault();
+      render();
+      return;
+    }
+
+    if (key === 'Escape') {
+      e.preventDefault();
+      if (state.menu || state.keys || state.start) {
+        state.menu = false; state.keys = false; state.start = false;
+        render();
+      } else {
+        screenEl.blur();
+      }
+      return;
+    }
+
+    var used = true;
+    if (key === 'Enter') { open('term'); }
+    else if (key === ' ' || key === 'Spacebar') { state.launcher = true; state.query = ''; state.sel = 0; }
+    else if (key === 'w' || key === 'W') { if (state.focus) { close(state.focus); } }
+    else if (key === 'f' || key === 'F') { state.full = state.full ? null : state.focus; }
+    else if (key === 'k' || key === 'K') { state.keys = !state.keys; state.menu = false; }
+    else if (key === 'x' || key === 'X') { slideTo(100); }
+    else if (key === 't' || key === 'T') {
+      e.preventDefault();
+      applyTheme(THEMES[(themeIndex + 1) % THEMES.length]);
+      return;
+    }
+    else if (key >= '1' && key <= '9') {
+      state.ws = parseInt(key, 10);
+      var here = onWorkspace();
+      state.focus = here.length ? here[here.length - 1].id : null;
+    }
+    else if (key === 'ArrowRight' || key === 'ArrowDown') { if (e.shiftKey) { moveWindow(1); } else { moveFocus(1); } }
+    else if (key === 'ArrowLeft' || key === 'ArrowUp') { if (e.shiftKey) { moveWindow(-1); } else { moveFocus(-1); } }
+    else { used = false; }
+
+    if (used) { e.preventDefault(); render(); }
+  });
+
+  /* ---------------------- the chips --------------------------------- */
+
+  var CHIPS = [
+    ['Super Enter', 'terminal', function () { open('term'); render(); }],
+    ['Super Space', 'launcher', function () { act('launcher'); }],
+    ['Super 2', 'workspace 2', function () { act('ws', '2'); }],
+    ['Super W', 'close', function () { if (state.focus) { close(state.focus); } render(); }],
+    ['Super F', 'fullscreen', function () { act('full'); }],
+    ['Super K', 'keys', function () { act('keys'); }],
+    ['Super Esc', 'menu', function () { act('omenu'); }],
+    ['Super Ctrl Space', 'next theme', function () { act('theme-next'); }],
+    ['Super Shift X', 'back to Windows', function () { act('to-win'); }]
+  ];
+
+  var chipRow = document.getElementById('chips');
+  if (chipRow) {
+    CHIPS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.innerHTML = '<kbd>' + c[0] + '</kbd><span>' + c[1] + '</span>';
+      b.addEventListener('click', c[2]);
+      chipRow.appendChild(b);
+    });
+
+    [['Show Windows 11', 100], ['Split it', 50], ['Show Omarchy', 0]].forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip chip--go';
+      b.textContent = s[0];
+      b.addEventListener('click', function () { slideTo(s[1]); });
+      chipRow.appendChild(b);
+    });
+  }
+
+  /* ---------------------- clock and stats --------------------------- */
+
+  function paintClock() {
+    var c = clockParts();
+    var bar = document.getElementById('bar-clock');
+    var tray = document.getElementById('tray-clock');
+    if (bar) { bar.textContent = c.bar; }
+    if (tray) { tray.innerHTML = c.time + '<br>' + c.date; }
+  }
+
+  function paintStats() {
+    state.cpu = Math.max(2, Math.min(23, state.cpu + Math.round((Math.random() - 0.5) * 6)));
+    state.ram = Math.max(24, Math.min(48, state.ram + Math.round((Math.random() - 0.5) * 4)));
+    var cpu = document.getElementById('bar-cpu');
+    var ram = document.getElementById('bar-ram');
+    if (cpu) { cpu.textContent = 'CPU ' + state.cpu + '%'; }
+    if (ram) { ram.textContent = 'RAM ' + state.ram + '%'; }
+  }
+
+  window.setInterval(paintClock, 20000);
+  window.setInterval(paintStats, 5000);
+
+  /* ---------------------- copy button ------------------------------- */
+
+  var copyBtn = document.getElementById('copy-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = document.getElementById(copyBtn.getAttribute('data-copy')).textContent;
+      function done() {
+        copyBtn.textContent = 'Copied';
+        window.setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
+      }
+      function failed() { copyBtn.textContent = 'Select it by hand'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, failed);
+        return;
+      }
+      var area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); done(); } catch (err) { failed(); }
+      document.body.removeChild(area);
+    });
+  }
+
+  /* ---------------------- boot -------------------------------------- */
+
+  var saved = null;
+  try { saved = window.localStorage.getItem(STORE); } catch (e) { /* private mode */ }
+  var first = THEMES[0];
+  THEMES.forEach(function (t) { if (t.name === saved) { first = t; } });
+
+  var terminal = open('term');
+  open('code');
+  open('files');
+  focusWin(terminal.id);
+  setSplit(50);
+  booted = true;
+  applyTheme(first);
 })();
 </script>
 </body>
